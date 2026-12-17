@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyFarm</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="myfarm-build" content="4.3.6">
+<meta name="myfarm-build" content="4.3.17">
 <meta name="apple-mobile-web-app-title" content="MyFarm">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" sizes="180x180" href="https://maf1-byte.github.io/MyFarm/myfarm-icon.PNG?v=2">
@@ -120,6 +120,63 @@ input::-webkit-date-and-time-value{text-align:right;min-height:1em}
 .lv1{background:#dcfce7;color:#116337}.lv2{background:#433509;color:#ffe34a}.lv3{background:#fff0d9;color:#ac4000}.lv4{background:#ffe4e6;color:#be123c}
 @media(min-width:700px){.levels{grid-template-columns:repeat(4,1fr)}}
 .ear1{color:#ff6666}.ear2{color:#ffda45}.ear3{color:#101010;-webkit-text-stroke:1.5px #dce4df;paint-order:stroke fill;text-shadow:0 0 2px #fff}.ear0{color:var(--mut)}.badge{background:transparent;padding:3px 5px}.taglink{background:transparent;border:0;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}.animal-search{display:grid;grid-template-columns:1fr;gap:8px}.animal-search select{width:100%}dialog{box-sizing:border-box;width:min(94vw,680px);max-height:85dvh;overflow:auto;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--ink);padding:14px}dialog::backdrop{background:#0008}.detail-line{padding:7px 0;border-bottom:1px solid var(--ln)}
+
+/* Keep the original annual table appearance while retaining clickable details. */
+.report tbody .lk,.report tfoot .lk{color:inherit;font-weight:inherit;padding:0;min-height:0;width:100%;line-height:1.5}
+.report tbody th,.report tbody td{color:var(--ink);font-weight:600;border-bottom:1px solid var(--ln)}
+.report tbody .lk.neg{color:var(--bad)}
+.report tfoot th,.report tfoot td{font-weight:500}
+.report .lk:hover{text-decoration:underline}
+.report .lk:focus-visible{outline-offset:2px}
+#reportDetail{width:min(94vw,480px)} #reportDetail .detail-line.row{justify-content:space-between}
+.stats.herd-stats{grid-template-columns:repeat(3,minmax(0,1fr));text-align:center}.herd-stats .stat{min-width:0;text-align:center}
+.health-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 12px}
+.health-grid [hidden]{display:none}
+.health-grid .full,.course-preview{grid-column:1/-1}
+.health-grid textarea{resize:vertical;direction:rtl;font:inherit;font-size:16px;min-height:64px}
+.course-preview{background:var(--bg);border-inline-start:3px solid var(--pri);border-radius:8px;padding:12px;font-size:.92rem}
+.dose-summary{display:flex;flex-wrap:wrap;align-items:center;gap:6px 20px}
+.dose-summary strong{color:var(--pri)}
+.dose-dates{list-style:none;padding:0;margin:10px 0 0;display:grid;grid-template-columns:repeat(auto-fit,minmax(106px,1fr));gap:6px}
+.dose-dates li{padding:5px 3px;font-size:.9rem;font-variant-numeric:tabular-nums;text-align:center;background:var(--sf);border:1px solid var(--ln);border-radius:7px}
+.dose-dates .upcoming{background:var(--pri);color:var(--pi);border-color:var(--pri)}
+.course-detail,.course-note,#reportDetail h2{overflow-wrap:anywhere}
+.course-detail .dose-summary{margin-top:12px}
+.course-detail button:disabled{opacity:.5}
+.course-note{white-space:pre-wrap}
+.show-course{text-decoration:underline;text-underline-offset:4px;font-weight:700}
+.vaccination table{min-width:0;width:100%;table-layout:fixed}
+.vaccination :is(th,td){white-space:normal;overflow-wrap:anywhere;padding:10px 4px;text-align:center}
+.vaccination :is(th,td):first-child:not(.empty){text-align:right}
+.vaccination bdi{font-variant-numeric:tabular-nums;white-space:nowrap}
+@media(max-width:600px){
+ .health-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+ .vaccination :is(th,td){font-size:clamp(12px,3.45vw,14px);padding:9px 2px}
+ .vaccination th:nth-child(n+2){width:34%}
+ .course-preview{padding:10px}
+}
+#toast{pointer-events:none}
+@media(min-width:601px){
+ .health-grid #customField:not([hidden])+#endField{grid-column:1/-1}
+}
+@media(max-width:810px){
+ .health-list table,.health-list tbody{width:100%;display:block;min-width:0}
+ .health-list thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+ .health-list tbody tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px 12px;border-top:1px solid var(--ln);padding:12px 0}
+ .health-list tbody tr:last-child{padding-bottom:0}
+ .health-list td{padding:0;border:0;white-space:normal;overflow-wrap:anywhere;align-self:center;min-width:0}
+ .health-list td:nth-child(1){grid-area:2/1;font-variant-numeric:tabular-nums}
+ .health-list td:nth-child(2){grid-area:2/2}
+ .health-list td:nth-child(3){grid-area:1/2;color:var(--pri);font-weight:700}
+ .health-list td:nth-child(4){grid-area:1/1;font-size:1rem;font-weight:700}
+ .health-list td:nth-child(5),.health-list td:nth-child(6),.health-list td:nth-child(7){grid-column:1/-1}
+ .health-list td:nth-child(5)::before{content:"الجرعات";color:var(--mut);margin-inline-end:6px}
+ .health-list td:nth-child(6)::before{content:"موعد المتابعة";color:var(--mut);margin-inline-end:6px}
+ .health-list td:empty{display:none}
+ .health-list td.empty{grid-column:1/-1;grid-row:auto}
+ .health-list .act{grid-column:1/-1;display:flex;gap:10px}
+ .health-list .act button{background:var(--bg);border:1px solid var(--ln);border-radius:8px;flex:1;min-height:44px}
+}
 </style>
 </head>
 <body>
@@ -131,6 +188,7 @@ input::-webkit-date-and-time-value{text-align:right;min-height:1em}
 <datalist id="tags"></datalist>
 </div>
 <dialog id="animalDetail" dir="rtl"></dialog>
+<dialog id="reportDetail" dir="rtl"></dialog>
 <div id="toast" role="status"></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script>
@@ -292,22 +350,25 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 function age(b){if(!b)return'';const d=new Date(b),n=new Date();const m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth();if(m<0)return'';if(m<12)return m+' شهر';const y=Math.floor(m/12),r=m%12;return y+' سنة'+(r?' و'+r+' شهر':'')}
 const dayL=n=>n<0?'متأخر '+(-n)+' يوم':n==0?'اليوم':'بعد '+n+' يوم';
 
-const TABS=[['sum','الملخص'],['herd','القطيع'],['animals','الإدخال'],['health','السجل الصحي'],['report','التقرير']];
+const TABS=[['sum','التقرير'],['herd','القطيع'],['animals','الإدخال'],['health','السجل الصحي'],['money','الحسابات']];
 let tab='sum',edit={},Q={};
-const HT=['تطعيم','علاج','مضاد طفيليات','تحليل','أخرى'];
+const HT=['تطعيم','علاج','أخرى'];
+const moneyCats=k=>k==='دخل'?['بيع أغنام','أخرى']:['علف','عمالة','شراء أغنام','أخرى'];
+const kindLabel=k=>k==='دخل'?'إيرادات':k==='مصروف'?'مصروفات':k;
+function changeMoneyKind(){const el=$('#f_cat'),old=el.value;el.innerHTML=moneyCats($('#f_kind').value).map(c=>'<option>'+E(c)+'</option>').join('');if(moneyCats($('#f_kind').value).includes(old))el.value=old;}
 const S={
 animals:{t:'حيوان',f:[['tag','رقم أو علامة الحيوان','text',1],['sex','الجنس','sel',['أنثى','ذكر']],['birth','تاريخ الولادة','date'],['dad','اسم أو رقم الأب','text'],['mom','اسم أو رقم الأم','text'],['status','الحالة','sel',['موجود','مباع','نافق']],['note','ملاحظات','text']]},
 health:{t:'سجل صحي',f:[['date','التاريخ','date',1],['tag','رقم الحيوان (فاضي = كل القطيع)','text'],['type','النوع','sel',HT],['name','اسم اللقاح أو الدواء','text'],['next','الموعد القادم','date'],['hold','مدة المنع من البيع والذبح (بالأيام، فاضي = بدون منع)','number'],['note','ملاحظات','text']]},
-births:{t:'تلقيح أو ولادة',f:[['ewe','رقم النعجة','text',1],['ram','رقم الكبش','text'],['mate','تاريخ التلقيح','date'],['born','تاريخ الولادة الفعلي','date'],['n','عدد المواليد','number'],['note','ملاحظات','text']]},
-money:{t:'عملية مالية',f:[['date','التاريخ','date',1],['kind','النوع','sel',['مصروف','دخل']],['cat','البند','sel',['علف','دواء وبيطري','عمالة','شراء أغنام','بيع أغنام','أخرى']],['amt','المبلغ (د.ك)','number',1],['note','ملاحظات','text']]}
+births:{t:'ولادة',f:[['ewe','رقم الأم','text',1],['ram','رقم الأب','text'],['born','تاريخ الولادة الفعلي','date',1],['n','عدد المواليد','number'],['note','ملاحظات','text']]},
+money:{t:'عملية مالية',f:[['date','التاريخ','date',1],['kind','النوع','sel',['مصروف','دخل']],['cat','البند','sel',moneyCats('مصروف')],['amt','المبلغ (د.ك)','number',1],['note','ملاحظات','text']]}
 };
 const T={
-animals:{h:['الرقم','الجنس','تاريخ الولادة','العمر','الأب','الأم','آخر إنتاج','مرات الولادة','إجمالي المواليد','الولادة المتوقعة','الحالة','تنبيه'],r:a=>{const p=production(a);return [animalLink(a),E(a.sex),E(a.birth)||'—',age(a.birth)||'—',a.dad?linkedTag(a.dad):'—',a.mom?linkedTag(a.mom):'—',E(p.last)||'—',p.applicable?p.count:'—',p.applicable?p.total:'—',E(p.next)||'—',`<select onchange="setSt('${a.id}',this.value)">${S.animals.f.find(f=>f[0]==='status')[3].map(o=>`<option ${a.status==o?'selected':''}>${o}</option>`).join('')}</select>`,alerts(a)]}},
-health:{h:['التاريخ','الحيوان','النوع','الاسم','الموعد القادم','المنع'],r:h=>[E(h.date),h.tag?linkedTag(h.tag):'كل القطيع',E(h.type),E(h.name),h.next?E(h.next)+` <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span>`:'',holdCell(h)]},
-births:{h:['النعجة','الكبش','التلقيح','المتوقعة','الولادة','المواليد','الحالة'],r:b=>[linkedTag(b.ewe),b.ram?linkedTag(b.ram):'',E(b.mate),b.mate?addDays(b.mate,150):'',E(b.born),b.n?E(b.n):'',b.born?'ولدت':b.mate?'حامل':'']},
-money:{h:['التاريخ','النوع','البند','المبلغ','ملاحظات'],r:m=>[E(m.date),`<span class="${m.kind=='دخل'?'good':'neg'}">${E(m.kind)}</span>`,E(m.cat),fmt(m.amt||0)+' د.ك',E(m.note)]}
+animals:{h:['الرقم','الجنس','تاريخ الولادة','العمر','الأب','الأم','آخر إنتاج','مرات الولادة','إجمالي المواليد','الحالة','تنبيه'],r:a=>{const p=production(a);return [animalLink(a),E(a.sex),E(a.birth)||'—',age(a.birth)||'—',a.dad?linkedTag(a.dad):'—',a.mom?linkedTag(a.mom):'—',E(p.last)||'—',p.applicable?p.count:'—',p.applicable?p.total:'—',`<select onchange="setSt('${a.id}',this.value)">${S.animals.f.find(f=>f[0]==='status')[3].map(o=>`<option ${a.status==o?'selected':''}>${o}</option>`).join('')}</select>`,alerts(a)]}},
+health:{h:['التاريخ','الحيوان','النوع','الاسم','الجرعات','موعد المتابعة','المنع'],r:h=>[E(h.date),h.tag?linkedTag(h.tag):'كل القطيع',E(h.type),E(h.name),courseType(h.type)?scheduleLink(h):'',h.next?dateText(h.next)+` <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span>`:'',holdCell(h)]},
+births:{h:['رقم الأم','رقم الأب','الولادة','المواليد','الحالة'],r:b=>[linkedTag(b.ewe),b.ram?linkedTag(b.ram):'',E(b.born),b.n?E(b.n):'',b.born?'ولدت':'غير مكتملة']},
+money:{h:['التاريخ','النوع','البند','المبلغ','ملاحظات'],r:m=>[E(m.date),`<span class="${m.kind=='دخل'?'good':'neg'}">${E(kindLabel(m.kind))}</span>`,E(m.cat),fmt(m.amt||0)+' د.ك',E(m.note)]}
 };
-const sortKey={animals:a=>a.tag,health:h=>h.date,births:b=>b.mate||b.born||'',money:m=>m.date};
+const sortKey={animals:a=>a.tag,health:h=>h.date,births:b=>b.born||'',money:m=>m.date};
 
 function go(k){if(k===tab)return;if(draft&&!confirm('تبي تطلع بدون حفظ؟'))return;edit[tab]=null;tab=k;render();scrollTo(0,0)}
 const colors=['أحمر','أصفر','أسود'];
@@ -315,22 +376,33 @@ const marker=/(?:\n)?\[\[MyFarm:grade=[1-4]\]\]$/;
 function tagParts(t){const m=String(t||'').match(/^(.*) \| (أحمر|أصفر|أسود)$/);return m?[m[1],m[2]]:[String(t||''),'']}
 function badge(a){const [n,c]=tagParts(a.tag);return '<b class="badge ear'+(colors.indexOf(c)+1)+'" title="'+E(c||'غير محدد')+'">'+E(n)+'</b>'}
 function animalLink(a){return '<button class="taglink" data-id="'+E(a.id)+'" onclick="openAnimal(this.dataset.id)" aria-label="عرض بيانات '+E(a.tag)+'">'+badge(a)+'</button>'}
-function production(a){const applicable=a.sex==='أنثى';const all=db.births.filter(b=>applicable?b.ewe===a.tag:b.ram===a.tag);const born=all.filter(b=>b.born).sort((x,y)=>y.born.localeCompare(x.born));const pending=all.filter(b=>b.mate&&!b.born).sort((x,y)=>y.mate.localeCompare(x.mate));return {applicable,all,born,count:born.length,total:born.reduce((n,b)=>n+(Number(b.n)||0),0),last:applicable?born[0]?.born||'':'',next:applicable&&pending.length?addDays(pending[0].mate,150):''}}
+function production(a){const applicable=a.sex==='أنثى';const all=db.births.filter(b=>applicable?b.ewe===a.tag:b.ram===a.tag);const born=all.filter(b=>b.born).sort((x,y)=>y.born.localeCompare(x.born));return {applicable,all,born,count:born.length,total:born.reduce((n,b)=>n+(Number(b.n)||0),0),last:applicable?born[0]?.born||'':''}}
 function openAnimal(id){showAnimal(id)}
 function editFromCard(id){if(draft&&!confirm('تبي تطلع بدون حفظ؟'))return;draft=false;$('#animalDetail').close();ed('animals',id)}
 function linkedTag(tag){const a=db.animals.find(x=>x.tag===tag);return a?animalLink(a):badge({tag})}
-function showAnimal(id){const a=db.animals.find(x=>x.id===id);if(!a)return;const p=production(a),d=$('#animalDetail');const children=db.animals.filter(x=>x.dad===a.tag||x.mom===a.tag);const health=db.health.filter(h=>h.tag===a.tag||!h.tag).sort((x,y)=>String(y.date).localeCompare(String(x.date)));const line=(k,v)=>'<div class="detail-line"><strong>'+k+': </strong>'+v+'</div>';d.innerHTML='<div class="row"><h2>بطاقة الغنمة '+badge(a)+'</h2><button class="btn alt" data-id="'+E(a.id)+'" onclick="editFromCard(this.dataset.id)">تعديل</button><button class="btn alt" onclick="this.parentElement.parentElement.close()">إغلاق</button></div>'+line('الجنس',E(a.sex))+line('تاريخ الولادة',E(a.birth)||'غير مسجل')+line('العمر',age(a.birth)||'غير مسجل')+line('الأب',a.dad?linkedTag(a.dad):'—')+line('الأم',a.mom?linkedTag(a.mom):'—')+line('الحالة',E(a.status))+(p.applicable?line('آخر إنتاج',E(p.last)||'—')+line('مرات الولادة',p.count)+line('إجمالي المواليد المسجلين',p.total)+line('الولادة المتوقعة',E(p.next)||'—'):'')+'<h2>سجل التلقيح والولادات</h2>'+(p.all.map(b=>line('تلقيح '+(E(b.mate)||'—'),'النعجة '+badge({tag:b.ewe})+' / الكبش '+badge({tag:b.ram})+' / الولادة '+(E(b.born)||'—')+' / المواليد '+(E(b.n)||'—')+' / '+E(b.note))).join('')||'لا توجد سجلات')+'<h2>الأبناء المسجلون</h2>'+(children.map(x=>line('رقم '+badge(x),E(x.birth)||'—')).join('')||'لا يوجد أبناء مرتبطون')+'<h2>السجل الصحي</h2>'+(health.map(h=>line(E(h.date),E(h.type)+' — '+E(h.name)+(h.tag?'':' (كل القطيع)')+' / '+E(h.note)+' / الموعد القادم '+(E(h.next)||'—'))).join('')||'لا توجد سجلات')+line('ملاحظات',E(String(a.note||'').replace(marker,'')));if(!d.open)d.showModal()}
+function showAnimal(id){const a=db.animals.find(x=>x.id===id);if(!a)return;const p=production(a),d=$('#animalDetail');const children=db.animals.filter(x=>x.dad===a.tag||x.mom===a.tag);const health=db.health.filter(h=>h.tag===a.tag||!h.tag).sort((x,y)=>String(y.date).localeCompare(String(x.date)));const line=(k,v)=>'<div class="detail-line"><strong>'+k+': </strong>'+v+'</div>';d.innerHTML='<div class="row"><h2>بطاقة الغنمة '+badge(a)+'</h2><button class="btn alt" data-id="'+E(a.id)+'" onclick="editFromCard(this.dataset.id)">تعديل</button><button class="btn alt" onclick="this.parentElement.parentElement.close()">إغلاق</button></div>'+line('الجنس',E(a.sex))+line('تاريخ الولادة',E(a.birth)||'غير مسجل')+line('العمر',age(a.birth)||'غير مسجل')+line('الأب',a.dad?linkedTag(a.dad):'—')+line('الأم',a.mom?linkedTag(a.mom):'—')+line('الحالة',E(a.status))+(p.applicable?line('آخر إنتاج',E(p.last)||'—')+line('مرات الولادة',p.count)+line('إجمالي المواليد المسجلين',p.total):'')+'<h2>سجل الولادات</h2>'+(p.all.map(b=>line(b.born?'ولادة '+E(b.born):'ولادة غير مكتملة','النعجة '+badge({tag:b.ewe})+' / الكبش '+badge({tag:b.ram})+' / الولادة '+(E(b.born)||'—')+' / المواليد '+(E(b.n)||'—')+' / '+E(b.note))).join('')||'لا توجد سجلات')+'<h2>الأبناء المسجلون</h2>'+(children.map(x=>line('رقم '+badge(x),E(x.birth)||'—')).join('')||'لا يوجد أبناء مرتبطون')+'<h2>السجل الصحي</h2>'+(health.map(h=>line(E(h.date),E(h.type)+' — '+E(h.name)+(h.tag?'':' (كل القطيع)')+' / '+E(healthInfo(h).note)+(h.next?' / موعد المتابعة '+E(h.next):'')+(courseType(h.type)?' / '+scheduleLink(h):''))).join('')||'لا توجد سجلات')+line('ملاحظات',E(String(a.note||'').replace(marker,'')));if(!d.open)d.showModal()}
 function picker(a){const c=tagParts(a.tag)[1];return '<label>لون علامة الأذن<select id="earcolor"><option value="">غير محدد</option>'+colors.map(x=>'<option '+(x===c?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
 function overview(live){return '<section class="card"><h2>علامات الأذن — الموجود حالياً</h2><div class="levels">'+[...colors,''].map((c,i)=>'<div><span class="badge ear'+(c?i+1:0)+'">'+(c||'غير محدد')+'</span><strong>'+live.filter(a=>tagParts(a.tag)[1]===c).length+'</strong></div>').join('')+'</div></section>'}
 function formHTML(c){
  const s=S[c],r={...edit[c]};
+ if(c==='health')return courseForm(r);
  if(c==='animals'){r.note=String(r.note||'').replace(marker,'');r.tag=tagParts(r.tag)[0];}
  const fields=s.f.map(([k,l,t,x])=>{
   const v=r[k]!=null?r[k]:(k=='date'&&!edit[c]?today():'');
-  const inp=t=='sel'?`<select id="f_${k}">${x.map(o=>`<option ${v==o?'selected':''}>${o}</option>`).join('')}</select>`
+  let opts=x;
+  if(c==='money'&&k==='cat')opts=moneyCats(r.kind||'مصروف');
+  if(t==='sel'&&v&&!opts.includes(v))opts=[...opts,v];
+  const parentSex=({dad:'ذكر',ram:'ذكر',mom:'أنثى',ewe:'أنثى'})[k];
+  if(parentSex){
+   const eligible=db.animals.filter(a=>a.sex===parentSex&&isLive(a)&&a.id!==edit[c]?.id);
+   const options=eligible.map(a=>{const [num,color]=tagParts(a.tag);return `<option value="${E(a.tag)}" ${v===a.tag?'selected':''}>${E(num)} — ${E(color||'غير محدد')}</option>`;});
+   if(v&&!eligible.some(a=>a.tag===v))options.unshift(`<option value="${E(v)}" selected>${E(v)} (سابق)</option>`);
+   return `<label>${l}${x?' *':''}<select id="f_${k}"><option value="">اختر ${parentSex==='ذكر'?'الأب':'الأم'}</option>${options.join('')}</select></label>`;
+  }
+  const inp=t=='sel'?`<select id="f_${k}" ${c==='money'&&k==='kind'?'onchange="changeMoneyKind()"':''}>${opts.map(o=>`<option value="${E(o)}" ${v==o?'selected':''}>${E(c==='money'&&k==='kind'?kindLabel(o):o)}${!x.includes(o)&&c==='health'?' (سابق)':''}</option>`).join('')}</select>`
    :`<input id="f_${k}" ${c==='births'&&['born','n'].includes(k)?'oninput="drawLambFields()"':''} type="${t}" ${t=='number'?'step="any" inputmode="decimal"':''} ${(['tag','ewe','ram'].includes(k)&&c!='animals'||['dad','mom'].includes(k))?'list="tags"':''} value="${E(v)}">`;
   return `<label>${l}${t!='sel'&&x?' *':''}${inp}</label>`+(c==='animals'&&k==='tag'?picker(edit[c]||{}):'')}).join('');
- return `<div class="card" id="formcard"><h2>${edit[c]?'تعديل':'إضافة'} ${s.t}</h2><div class="grid">${fields}</div>${c==='births'&&!edit[c]?.born?'<div id="lambFields"></div>':''}<div class="row"><button class="btn" onclick="saveForm('${c}')">حفظ</button>${edit[c]?`<button class="btn alt" onclick="cancelEdit('${c}')">إلغاء</button>`:''}</div></div>`}
+ return `<div class="card" id="formcard"><h2>${c==='births'?'الولادات':(edit[c]?'تعديل':'إضافة')+' '+s.t}</h2><div class="grid">${fields}</div>${c==='births'&&!edit[c]?.born?'<div id="lambFields"></div>':''}<div class="row"><button class="btn" onclick="saveForm('${c}')">حفظ</button>${edit[c]?`<button class="btn alt" onclick="cancelEdit('${c}')">إلغاء</button>`:''}</div></div>`}
 function drawLambFields(){
  const box=$('#lambFields');if(!box)return;
  const old=Array.from(box.querySelectorAll('[data-lamb]')).map(el=>el.value);
@@ -339,10 +411,10 @@ function drawLambFields(){
 }
 function collectLambs(o){
  if(!o.born)return [];
- if(o.born>today()||(o.mate&&o.born<o.mate)){toast('تأكد من تاريخ الولادة');return null;}
+ if(o.born>today()){toast('تأكد من تاريخ الولادة');return null;}
  if(!Number.isInteger(o.n)||o.n<1||o.n>20){toast('عدد المواليد من 1 إلى 20');return null;}
  const mother=db.animals.find(a=>a.tag===o.ewe),father=db.animals.find(a=>a.tag===o.ram);
- if(!mother||mother.sex!=='أنثى'||!isLive(mother)|| (o.ram&&(!father||father.sex!=='ذكر'))){toast('تأكد من اختيار النعجة والكبش');return null;}
+ if(!mother||mother.sex!=='أنثى'||!isLive(mother)|| (o.ram&&(!father||father.sex!=='ذكر'||!isLive(father)))){toast('تأكد من اختيار رقم الأم ورقم الأب');return null;}
  const seen=new Set(db.animals.map(a=>a.tag)), out=[];
  for(let i=0;i<o.n;i++){
   const num=$('#lamb_tag_'+i)?.value.trim(), color=$('#lamb_color_'+i)?.value, sex=$('#lamb_sex_'+i)?.value;
@@ -357,6 +429,7 @@ function saveForm(c){
  const o={};
  for(const [k,l,t,x] of S[c].f){let v=$('#f_'+k).value.trim();if(t!='sel'&&x&&!v){toast('عبّي الحقل: '+l);return}if(t=='number'&&v!=='')v=Number(v);o[k]=v}
  if(c==='animals'){const color=$('#earcolor').value;if(color!==''&&!colors.includes(color)){toast('اختر لون علامة الأذن');return}if(!/^[0-9٠-٩]+$/.test(o.tag)){toast('أدخل الرقم فقط');return}o.tag=o.tag.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/^0+(?=\d)/,'')+(color?' | '+color:'');}
+  if(c==='animals'||c==='births')for(const [k,sex] of (c==='animals'?[['dad','ذكر'],['mom','أنثى']]:[['ram','ذكر'],['ewe','أنثى']])){if(o[k]&&o[k]!==edit[c]?.[k]&&!db.animals.some(a=>a.tag===o[k]&&a.sex===sex&&isLive(a)&&a.id!==edit[c]?.id)){toast('اختر '+(sex==='ذكر'?'الأب':'الأم')+' من القائمة');return;}}
   if(c=='animals'&&db.animals.some(a=>a!==edit[c]&&a.tag==o.tag)){toast('هالعلامة مسجلة من قبل');return}
    if(c==='animals'){
    const old=edit[c]?.tag;
@@ -371,9 +444,14 @@ function saveForm(c){
   if(c==='health'||c==='births'){
    for(const f of c==='health'?['tag']:['ewe','ram'])if(o[f]&&!db.animals.some(a=>a.tag===o[f])){toast('اختر العلامة كاملة من القائمة: '+o[f]);return}
   }
-let lambs=[];
+ if(c==='health'&&!prepareHealth(o))return;
+ let lambs=[];
  if(c==='births'){
-  if(edit[c]?.born){if(o.born!==edit[c].born||o.n!==edit[c].n||o.ewe!==edit[c].ewe||o.ram!==edit[c].ram){toast('لا يمكن تغيير بيانات الولادة المسجلة من هنا');return;}}
+  if(!o.born){toast('أدخل تاريخ الولادة الفعلي');return;}
+  if(o.born>today()){toast('تأكد من تاريخ الولادة');return;}
+  o.mate=edit[c]?.mate||'';
+
+  if(edit[c]?.born){if(o.born!==edit[c].born||Number(o.n)!==Number(edit[c].n)||o.ewe!==edit[c].ewe||o.ram!==edit[c].ram){toast('لا يمكن تغيير بيانات الولادة المسجلة من هنا');return;}}
   else if(o.born){lambs=collectLambs(o);if(lambs===null)return;}
   else if(o.n){toast('أدخل تاريخ الولادة أولاً');return;}
  }
@@ -385,77 +463,217 @@ function cancelEdit(c){edit[c]=null;render()}
 function del(c,id,b){
  if(c==='births'&&db.births.find(x=>x.id===id)?.born){toast('لا يمكن حذف ولادة مكتملة من هذه الصفحة');return;}
  if(b.dataset.s!='1'){b.dataset.s='1';b.textContent='تأكيد الحذف';setTimeout(()=>{b.dataset.s='';b.textContent='حذف'},3000);return}
+ if(edit[c]?.id===id)edit[c]=null;
  db[c]=db[c].filter(x=>x.id!=id);save();render()}
 function setSt(id,v){const a=db.animals.find(x=>x.id==id);if(!a)return;if(blocked(a,v)){render();return}a.status=v;save();render()}
 function rows(c){
  let a=db[c].slice();const q=(Q[c]||'').trim();
  if(q&&c==='animals')a=a.filter(x=>tagParts(x.tag)[0].includes(q));
- else if(q)a=a.filter(x=>JSON.stringify({...x,note:String(x.note||'').replace(marker,'')}).includes(q));
+ else if(q)a=a.filter(x=>JSON.stringify({...x,note:c==='health'?healthInfo(x).note:String(x.note||'').replace(marker,'')}).includes(q));
  if(c==='animals'&&Q.color)a=a.filter(x=>tagParts(x.tag)[1]===(Q.color==='none'?'':Q.color));
   if(c=='animals'&&Q.st)a=a.filter(x=>x.status==Q.st);
- if(c=='animals'&&Q.al)a=a.filter(x=>isLive(x)&&(Q.al=='b'?nearBirth(x):Q.al==='n'?newborn(x):Q.al==='m'?recentMother(x):holds(x).length));
+ if(c=='animals'&&Q.al)a=a.filter(x=>isLive(x)&&(Q.al==='n'?newborn(x):Q.al==='m'?recentMother(x):holds(x).length));
  const k=sortKey[c];
  a.sort((x,y)=>c=='animals'?String(k(x)).localeCompare(String(k(y)),'ar',{numeric:true}):(k(x)<k(y)?1:-1));
  if(!a.length)return `<tr><td colspan="${T[c].h.length+1}" class="empty">لا توجد سجلات مطابقة.</td></tr>`;
- return a.map(x=>`<tr${c=='animals'&&isLive(x)&&holds(x).length?' class="held"':''}>${T[c].r(x).map(v=>`<td>${v}</td>`).join('')}<td class="act"><button class="lk" onclick="ed('${c}','${x.id}')">تعديل</button><button class="lk bad" onclick="del('${c}','${x.id}',this)">حذف</button></td></tr>`).join('')}
+ return a.map(x=>`<tr${c=='animals'&&isLive(x)&&holds(x).length?' class="held"':''}>${T[c].r(x).map(v=>`<td>${v}</td>`).join('')}<td class="act">${c==='births'&&!x.born?`<button class="lk" onclick="recordBirth('${x.id}')">سجّل الولادة</button>`:''}<button class="lk" onclick="ed('${c}','${x.id}')">تعديل</button><button class="lk bad" onclick="del('${c}','${x.id}',this)">حذف</button></td></tr>`).join('')}
 function drawRows(c){$('#rows').innerHTML=rows(c)}
 function listTable(c){
- const st=c=='animals'?`<select onchange="Q.color=this.value;drawRows('animals')"><option value="">كل الألوان</option>${colors.map(x=>`<option ${Q.color===x?'selected':''}>${x}</option>`).join('')}<option value="none" ${Q.color==='none'?'selected':''}>غير محدد</option></select><select onchange="Q.st=this.value;drawRows('animals')"><option value="">كل الحالات</option>${S.animals.f.find(f=>f[0]==='status')[3].map(o=>`<option ${Q.st==o?'selected':''}>${o}</option>`).join('')}</select><select onchange="Q.al=this.value;drawRows('animals')"><option value="">كل التنبيهات</option><option value="b" ${Q.al=='b'?'selected':''}>قريبة من الولادة</option><option value="n" ${Q.al==='n'?'selected':''}>مواليد حديثة</option><option value="m" ${Q.al==='m'?'selected':''}>نعاج حديثة الولادة</option><option value="h" ${Q.al=='h'?'selected':''}>ممنوعة من البيع والذبح</option></select>`:'';
- return `<div class="card">${c==='animals'?'<h2>سجل القطيع</h2>':''}<div class="bar ${c==='animals'?'animal-search':''}"><input type="search" placeholder="${c==='animals'?'اكتب رقم الغنمة':'بحث'}" value="${E(Q[c]||'')}" oninput="Q['${c}']=this.value;drawRows('${c}')">${st}</div><div class="wrap"><table><thead><tr>${T[c].h.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody id="rows">${rows(c)}</tbody></table></div></div>`}
+ const st=c=='animals'?`<select onchange="Q.color=this.value;drawRows('animals')"><option value="">كل الألوان</option>${colors.map(x=>`<option ${Q.color===x?'selected':''}>${x}</option>`).join('')}<option value="none" ${Q.color==='none'?'selected':''}>غير محدد</option></select><select onchange="Q.st=this.value;drawRows('animals')"><option value="">كل الحالات</option>${S.animals.f.find(f=>f[0]==='status')[3].map(o=>`<option ${Q.st==o?'selected':''}>${o}</option>`).join('')}</select><select onchange="Q.al=this.value;drawRows('animals')"><option value="">كل التنبيهات</option><option value="n" ${Q.al==='n'?'selected':''}>مواليد حديثة</option><option value="m" ${Q.al==='m'?'selected':''}>نعاج حديثة الولادة</option><option value="h" ${Q.al=='h'?'selected':''}>ممنوعة من البيع والذبح</option></select>`:'';
+ return `<div class="card${c==='health'?' health-list':''}">${c==='animals'?'<h2>سجل القطيع</h2>':''}<div class="bar ${c==='animals'?'animal-search':''}"><input type="search" placeholder="${c==='animals'?'اكتب رقم الغنمة':'بحث'}" value="${E(Q[c]||'')}" oninput="Q['${c}']=this.value;drawRows('${c}')">${st}</div><div class="wrap"><table><thead><tr>${T[c].h.map(h=>`<th>${h}</th>`).join('')}<th></th></tr></thead><tbody id="rows">${rows(c)}</tbody></table></div></div>`}
 function listView(c){return formHTML(c)+(c==='animals'?'':listTable(c))}
 function isLive(a){return a.status!='مباع'&&a.status!='نافق'&&a.status!='مذبوح'}
 function holdEnd(h){const n=Math.round(Number(h.hold));return n>0&&h.date?addDays(h.date,n):''}
 function holds(a){return db.health.map(h=>({e:holdEnd(h),h})).filter(x=>x.e&&diff(x.e)>=0&&(!x.h.tag||String(x.h.tag)==String(a.tag))).sort((p,q)=>p.e<q.e?1:-1)}
-function holdCell(h){const e=holdEnd(h);if(!e)return'';return diff(e)>=0?`<span class="tag late">ممنوع حتى ${e}</span>`:`<span class="note">انتهى ${e}</span>`}
-function nearBirth(a){return db.births.find(b=>b.mate&&!b.born&&String(b.ewe)==String(a.tag)&&diff(addDays(b.mate,150))<=30)}
-function newborn(a){return isLive(a)&&a.birth&&diff(a.birth)<=0&&diff(a.birth)>=-30}function recentMother(a){const p=production(a);return isLive(a)&&p.applicable&&p.last&&diff(p.last)<=0&&diff(p.last)>=-30}function alerts(a){if(!isLive(a))return'';let o='';if(newborn(a))o+='<span class="tag">مولود حديثاً</span> ';if(recentMother(a))o+='<span class="tag">والدة حديثاً</span> ';const hs=holds(a);if(hs.length)o+=`<span class="tag late">ممنوع البيع والذبح حتى ${hs[0].e}</span> `;const b=nearBirth(a);if(b){const n=diff(addDays(b.mate,150));o+=`<span class="tag">${n<0?'متأخرة على الولادة':n==0?'تولد اليوم':'تولد بعد '+n+' يوم'}</span>`}return o}
+function holdCell(h){const e=holdEnd(h);if(!e)return'';return diff(e)>=0?`<span class="tag late">ممنوع حتى ${dateText(e)}</span>`:`<span class="note">انتهى ${dateText(e)}</span>`}
+function newborn(a){return isLive(a)&&a.birth&&diff(a.birth)<=0&&diff(a.birth)>=-30}function recentMother(a){const p=production(a);return isLive(a)&&p.applicable&&p.last&&diff(p.last)<=0&&diff(p.last)>=-30}function alerts(a){if(!isLive(a))return'';let o='';if(newborn(a))o+='<span class="tag">مولود حديثاً</span> ';if(recentMother(a))o+='<span class="tag">والدة حديثاً</span> ';const hs=holds(a);if(hs.length)o+=`<span class="tag late">ممنوع البيع والذبح حتى ${hs[0].e}</span> `;return o}
 function blocked(a,v){if(v!='مباع'&&v!='مذبوح')return false;const h=holds(a);if(!h.length)return false;toast('ممنوع: الحيوان '+a.tag+' تحت فترة منع حتى '+h[0].e);return true}
 function doneH(id){const h=db.health.find(x=>x.id==id);if(h){h.next='';save();render()}}
 function recentCards(live){return [['المواليد الحديثة',live.filter(newborn),a=>E(a.birth)+' / الأم '+(a.mom?linkedTag(a.mom):'—')],['النعاج حديثة الولادة',live.filter(recentMother),a=>E(production(a).last)+' / المواليد '+E(production(a).born[0].n)]].map(([title,items,desc])=>'<div class="card"><h2>'+title+' — آخر 30 يوم ('+items.length+')</h2><ul class="l">'+(items.map(a=>'<li><span>'+animalLink(a)+'</span><span>'+desc(a)+'</span></li>').join('')||'<li>لا توجد سجلات</li>')+'</ul></div>').join('')}
+// Cycle settings travel with the existing health row. Only parse a complete
+// trailing line for this version and start date; previous notes remain plain text.
+const courseSuffix=/\n\[\[MyFarm:course:v1:(\d{4}-\d{2}-\d{2}):(\d{4}-\d{2}-\d{2}):(0|[1-9]\d*)\]\]$/;
+const courseType=t=>t==='تطعيم'||t==='علاج';
+function validDay(s){
+ if(!/^[1-9]\d{3}-\d\d-\d\d$/.test(s))return false;
+ const d=new Date(s+'T00:00:00Z');
+ return Number.isFinite(d.getTime())&&d.toISOString().slice(0,10)===s;
+}
+function healthInfo(h){
+ const note=String(h.note??''),m=courseType(h.type)&&note.match(courseSuffix);
+ if(m&&m[1]===h.date&&validDay(m[1])&&validDay(m[2])&&m[2]>=m[1]&&Number.isSafeInteger(+m[3])){
+  return {note:note.slice(0,m.index),end:m[2],every:+m[3]};
+ }
+ return {note,end:'',every:0};
+}
+const everyLabel=n=>n===0?'بدون تكرار':n===1?'كل يوم':n===2?'كل يومين':'كل '+n+(n<=10?' أيام':' يوم');
+function coursePlan(start,end,every){
+ // Calendar days, independent of daylight saving. Materialize only a page of dates.
+ const days=(a,b)=>(Date.parse(b)-Date.parse(a))/86400000;
+ const count=every?1+Math.floor(days(start,end)/every):1;
+ const nextIndex=every?Math.max(0,Math.ceil(days(start,today())/every)):(start<today()?1:0);
+ const at=i=>addDays(start,i*every);
+ return {start,end,every,count,at,next:nextIndex<count?at(nextIndex):''};
+}
+function courseForm(h){
+ const info=healthInfo(h),type=h.type||'تطعيم',opts=HT.includes(type)?HT:[...HT,type];
+ const intervals=[0,1,2,3,4,5],custom=info.every>5;
+ const date=edit.health?h.date:today();
+ return `<div class="card" id="formcard">
+ <h2>${edit.health?'تعديل':'إضافة'} سجل صحي</h2>
+ <div class="grid health-grid">
+  <label>النوع<select id="f_type">${opts.map(t=>`<option value="${E(t)}" ${t===type?'selected':''}>${E(t)}${HT.includes(t)?'':' (سابق)'}</option>`).join('')}</select></label>
+  <label><span id="nameLabel"></span><input id="f_name" type="text" value="${E(h.name)}"></label>
+  <label>رقم الحيوان<input id="f_tag" type="text" list="tags" placeholder="اتركه فارغًا لكل القطيع" value="${E(h.tag)}"></label>
+  <label><span id="startLabel"></span><input id="f_date" type="date" required value="${E(date)}"></label>
+  <label id="repeatField">تكرار الجرعة<select id="f_repeat">${intervals.map(n=>`<option value="${n}" ${info.every===n?'selected':''}>${everyLabel(n)}</option>`).join('')}<option value="custom" ${custom?'selected':''}>مدة مخصصة</option></select></label>
+  <label id="customField">عدد الأيام بين الجرعات<input id="f_days" type="text" inputmode="numeric" placeholder="مثلاً 7" value="${custom?info.every:''}"></label>
+  <label id="endField"><span id="endLabel"></span><input id="f_end" type="date" value="${E(info.end)}"></label>
+  <div id="dosePreview" class="course-preview" role="status" hidden></div>
+  <label>موعد متابعة (اختياري)<input type="date" id="f_next" value="${E(h.next)}"></label>
+  <label>أيام المنع من البيع والذبح من تاريخ البداية<input type="number" step="1" min="0" inputmode="numeric" id="f_hold" placeholder="اتركه فارغًا بدون منع" value="${E(h.hold)}"></label>
+  <label class="full">ملاحظات<textarea id="f_note" rows="2">${E(info.note)}</textarea></label>
+ </div>
+ <div class="row"><button class="btn" onclick="saveForm('health')">حفظ</button>${edit.health?'<button class="btn alt" onclick="cancelEdit(\'health\')">إلغاء</button>':''}</div>
+ </div>`;
+}
+function readCycle(){
+ const start=$('#f_date').value,repeat=$('#f_repeat').value,end=$('#f_end').value;
+ const raw=repeat==='custom'?$('#f_days').value.trim().replace(/[٠-٩۰-۹]/g,c=>String(c.charCodeAt(0)&15)):repeat;
+ const every=Number(raw);
+ if(!validDay(start))return {error:'اختر تاريخ بداية صحيحًا',field:'date'};
+ if(!/^\d+$/.test(raw)||!Number.isSafeInteger(every)||(repeat!=='0'&&every<1))return {error:'أدخل عدد أيام صحيحًا أكبر من صفر',field:'days'};
+ if($('#f_end').validity.badInput||(end&&!validDay(end)))return {error:'أكمل تاريخ نهاية الدورة',field:'end'};
+ if(every&&!end)return {error:'حدّد نهاية الدورة لحساب مواعيد الجرعات',field:'end'};
+ if(end&&end<start)return {error:'نهاية الدورة تسبق بدايتها',field:'end'};
+ return {end,every,plan:coursePlan(start,end||start,every)};
+}
+const dateText=d=>`<bdi dir="ltr">${E(d)}</bdi>`;
+function doseSummary(plan){
+ const next=plan.next?(plan.next===today()?'موعد اليوم':'الجرعة القادمة')+' '+dateText(plan.next):'لا توجد جرعات قادمة';
+ return `<div class="dose-summary"><strong>${everyLabel(plan.every)}</strong><span>عدد الجرعات المجدولة ${fmt(plan.count)}</span><span>${next}</span></div>`;
+}
+function doseDates(plan,offset,limit){
+ const parts=[];
+ for(let i=offset;i<Math.min(plan.count,offset+limit);i++){
+  const d=plan.at(i);
+  parts.push(`<li${d===plan.next?' class="upcoming"':''}>${dateText(d)}</li>`);
+ }
+ return `<ol class="dose-dates" aria-label="مواعيد الجرعات">${parts.join('')}</ol>`;
+}
+function syncCourseFields(){
+ const t=$('#f_type').value,active=courseType(t),r=$('#f_repeat').value,repeat=active&&r!=='0',custom=r==='custom';
+ $('#nameLabel').textContent=t==='تطعيم'?'اسم التطعيم *':t==='علاج'?'اسم العلاج':'الاسم';
+ $('#startLabel').textContent=active?'بداية الدورة *':'التاريخ *';
+ $('#repeatField').hidden=$('#endField').hidden=!active;
+ $('#customField').hidden=!active||!custom;
+ $('#f_days').required=active&&custom;
+ $('#f_name').required=t==='تطعيم';
+ $('#endLabel').textContent=repeat?'نهاية الدورة *':'نهاية الدورة (اختياري)';
+ $('#f_end').required=repeat;
+ $('#f_end').min=$('#f_date').value;
+ const preview=$('#dosePreview');
+ preview.hidden=true;preview.replaceChildren();
+ if(!active)return;
+ const data=readCycle();
+ if(data.error){
+  preview.textContent=data.error;preview.hidden=false;
+ }else if(repeat){
+  const p=data.plan;
+  preview.innerHTML=doseSummary(p)+doseDates(p,0,6)+(p.count>6?' <span class="note">تظهر بقية المواعيد في السجل بعد الحفظ.</span>':'');
+  preview.hidden=false;
+ }
+}
+function setupCourseForm(){
+ for(const id of ['type','date','end','repeat','days']){
+  const el=$('#f_'+id);
+  el.addEventListener('input',syncCourseFields);
+  el.addEventListener('change',syncCourseFields);
+ }
+ syncCourseFields();
+}
+function prepareHealth(h){
+ const invalid=(id,msg)=>{
+  const el=$('#f_'+id);
+  el.focus();toast(msg);
+  el.addEventListener('input',()=>{if($('#toast').textContent===msg)$('#toast').style.display='none'},{once:true});
+  return false;
+ };
+ if(h.type==='تطعيم'&&!h.name)return invalid('name','أدخل اسم التطعيم');
+ if($('#f_hold').validity.badInput||(h.hold!==''&&(!Number.isSafeInteger(h.hold)||h.hold<0)))return invalid('hold','أدخل عدد أيام المنع بدون كسور');
+ h.note=$('#f_note').value;
+ if(!courseType(h.type))return true;
+ const data=readCycle();
+ if(data.error)return invalid(data.field,data.error);
+ if(data.end||courseSuffix.test(h.note))h.note+='\n[[MyFarm:course:v1:'+h.date+':'+(data.end||h.date)+':'+data.every+']]';
+ return true;
+}
+function scheduleLink(h){
+ if(!courseType(h.type)||!validDay(h.date))return '—';
+ const info=healthInfo(h);
+ const text=info.every?everyLabel(info.every):info.end&&info.end!==h.date?'عرض الدورة':'جرعة واحدة';
+ return `<button class="lk show-course" data-id="${E(h.id)}" onclick="showCourse(this.dataset.id)">${text}</button>`;
+}
+function showCourse(id,page=0){
+ const h=db.health.find(r=>r.id===id);
+ if(!h||!validDay(h.date))return;
+ const info=healthInfo(h),p=coursePlan(h.date,info.end||h.date,info.every);
+ const size=12,last=Math.ceil(p.count/size)-1;
+ const nav=(text,n)=>`<button class="btn alt" data-id="${E(id)}" onclick="showCourse(this.dataset.id,${n})" ${n<0||n>last?'disabled':''}>${text}</button>`;
+ reportDialog(h.name||h.type,`<section class="course-detail">
+ <p>${E(h.type)} · ${h.tag?badge(h):'كل القطيع'}</p>
+ <div class="detail-line">بداية الدورة ${dateText(h.date)}<br>نهاية الدورة ${dateText(p.end)}</div>
+ ${doseSummary(p)}${doseDates(p,page*size,size)}
+ ${last?`<div class="years">${nav('السابق',page-1)}<span>${page+1} من ${last+1}</span>${nav('التالي',page+1)}</div>`:''}
+ ${h.next?'<p>موعد المتابعة '+dateText(h.next)+'</p>':''}
+ ${info.note?'<p class="course-note">'+E(info.note)+'</p>':''}
+ </section>`);
+}
+function vaccinationSchedule(y){
+ const unique=new Map();
+ for(const h of db.health){
+  if(h.type!=='تطعيم'||!validDay(h.date))continue;
+  const start=h.date,end=healthInfo(h).end||start;
+  if(start>y+'-12-31'||end<y+'-01-01')continue;
+  const name=String(h.name||'').trim();
+  unique.set(JSON.stringify([name,start,end]),{name,start,end});
+ }
+ const cycles=Array.from(unique.values()).sort((a,b)=>a.start.localeCompare(b.start)||a.end.localeCompare(b.end)||a.name.localeCompare(b.name,'ar'));
+ const lines=cycles.map(c=>`<tr><td>${E(c.name)||'تطعيم بدون اسم'}</td><td>${dateText(c.start)}</td><td>${dateText(c.end)}</td></tr>`).join('');
+ return `<section class="card vaccination"><h2>التطعيمات السنوية — ${y}</h2>
+ <table><thead><tr><th>التطعيم</th><th>بداية الدورة</th><th>نهاية الدورة</th></tr></thead>
+ <tbody>${lines||'<tr><td colspan="3" class="empty">ما في تطعيمات لهالسنة. اختر «تطعيم» في السجل الصحي واحفظ الموعد.</td></tr>'}</tbody></table></section>`;
+}
+
 function sumView(){
  const live=db.animals.filter(isLive);const held=live.filter(a=>holds(a).length);
  const f=live.filter(a=>a.sex=='أنثى').length;
  const tot=k=>db.money.filter(x=>x.kind==k).reduce((s,x)=>s+(Number(x.amt)||0),0);
  const inc=tot('دخل'),exp=tot('مصروف'),net=inc-exp;
- const due=db.health.filter(h=>h.next&&diff(h.next)<=14).sort((a,b)=>a.next>b.next?1:-1);
- const preg=db.births.filter(b=>b.mate&&!b.born);
- const soon=preg.map(b=>Object.assign({e:addDays(b.mate,150)},b)).filter(b=>diff(b.e)<=30).sort((a,b)=>a.e>b.e?1:-1);
  const lamb=db.births.reduce((s,b)=>s+(Number(b.n)||0),0);
- return `<h2>إحصائيات القطيع</h2><div class="stats"><div class="stat"><b>${db.animals.length}</b><span>إجمالي المسجل</span></div><div class="stat"><b>${db.animals.filter(a=>a.status==='مباع').length}</b><span>مباع</span></div><div class="stat"><b>${db.animals.filter(a=>a.status==='نافق').length}</b><span>نافق</span></div><div class="stat"><b>${live.length}</b><span>رأس موجود</span></div><div class="stat"><b>${f}</b><span>إناث</span></div><div class="stat"><b>${live.length-f}</b><span>ذكور</span></div><div class="stat"><b>${preg.length}</b><span>حوامل</span></div><div class="stat"><b>${lamb}</b><span>مواليد مسجلة</span></div><div class="stat"><b class="${net<0?'neg':'good'}">${fmt(net)}</b><span>صافي جميع السجلات (د.ك)</span></div></div>${overview(live)}${recentCards(live)}
- <div class="card"><h2>مواعيد صحية خلال 14 يوم</h2><ul class="l">${due.length?due.map(h=>`<li><span>${E(h.type)} ${E(h.name)} (${h.tag?'رقم '+linkedTag(h.tag):'كل القطيع'}) <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span></span><button class="lk" onclick="doneH('${h.id}')">تمّ</button></li>`).join(''):'<li class="note">لا يوجد شي مستحق.</li>'}</ul></div>
- <div class="card"><h2>ولادات متوقعة خلال 30 يوم</h2><ul class="l">${soon.length?soon.map(b=>`<li><span>النعجة ${linkedTag(b.ewe)} (${b.e}) <span class="tag${diff(b.e)<0?' late':''}">${dayL(diff(b.e))}</span></span><button class="lk" onclick="recordBirth('${b.id}')">سجّل الولادة</button></li>`).join(''):'<li class="note">لا توجد ولادات قريبة. الموعد المتوقع = تاريخ التلقيح + 150 يوم.</li>'}</ul></div>
+ return `<h2>إحصائيات القطيع</h2><div class="stats herd-stats"><div class="stat"><b>${live.length}</b><span>إجمالي الموجود</span></div><div class="stat"><b>${f}</b><span>إناث</span></div><div class="stat"><b>${live.length-f}</b><span>ذكور</span></div><div class="stat"><b>${lamb}</b><span>مواليد مسجلة</span></div><div class="stat"><b>${db.animals.filter(a=>a.status==='مباع').length}</b><span>مباع</span></div><div class="stat"><b>${db.animals.filter(a=>a.status==='نافق').length}</b><span>نافق</span></div></div>
+ ${report()}
+ ${vaccinationSchedule(year)}
  <div class="card"><h2>ممنوعة من البيع والذبح (${held.length})</h2><ul class="l">${held.length?held.slice(0,40).map(a=>`<li><span>رقم ${animalLink(a)}</span><span class="tag late">حتى ${holds(a)[0].e}</span></li>`).join('')+(held.length>40?`<li class="note">وغيرها ${held.length-40}، شوفها في صفحة سجل القطيع.</li>`:''):'<li class="note">ما في حيوانات تحت منع.</li>'}</ul></div>
- <div class="card"><h2>الحسابات — ${new Date().getFullYear()}</h2>${financeSummary()}</div>
  <div class="card logout-card"><h2>الحساب</h2><p class="note">عند الانتهاء من استخدام سجل القطيع، اضغط لتسجيل الخروج من هذا الجهاز.</p><div class="row"><button class="btn" onclick="logout()">تسجيل الخروج</button></div></div>`}
+
 function financeSummary(){const y=String(new Date().getFullYear());const rows=db.money.filter(m=>String(m.date||'').startsWith(y+'-'));const total=(k,cat)=>rows.filter(m=>m.kind===k&&(!cat||m.cat===cat)).reduce((n,m)=>n+(Number(m.amt)||0),0);const i=total('دخل'),e=total('مصروف');return '<div class="stats">'+[['الدخل',i],['المصروفات',e],['الصافي',i-e]].map(([l,n])=>'<div class="stat"><b>'+fmt(n)+'</b><span>'+l+' (د.ك)</span></div>').join('')+'</div><ul class="l">'+['بيع أغنام','علف','دواء وبيطري','عمالة','شراء أغنام','أخرى'].map(c=>'<li><span>'+c+'</span><span>دخل '+fmt(total('دخل',c))+' / مصروف '+fmt(total('مصروف',c))+'</span></li>').join('')+'</ul>'}
-let year=new Date().getFullYear(),mode=0;
+let year=new Date().getFullYear(),mode=1;
 const months='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
-function report(){
- const data=months.map(()=>[0,0,0,0,0,0,0]);
- function add(date,i,n=1){
-  const [y,m]=String(date||'').split('-').map(Number);
-  if(y===year&&data[m-1])data[m-1][i]+=Number(n)||0;
- }
- db.births.forEach(b=>add(b.born,0,b.n||0));
- db.animals.forEach(a=>add(a.birth,1));
- db.health.forEach(h=>add(h.date,2));
- db.money.forEach(m=>{
-  if(m.kind==='مصروف')add(m.date,3,m.amt);
-  if(m.kind==='دخل'){
-   add(m.date,4,m.amt);
-   if(m.cat==='بيع أغنام')add(m.date,6,m.amt);
-  }
- });
- data.forEach(r=>r[5]=r[4]-r[3]);
- const total=data.reduce((a,r)=>r.map((v,i)=>v+a[i]),data[0].map(()=>0));
- const cols=mode?[3,6,4,5]:[0,1,2];
- const titles=['المواليد','حسب الميلاد','سجلات صحية','مصروف','مبيعات','الصافي','بيع أغنام'];
- const row=(name,r)=>'<tr><th>'+name+'</th>'+cols.map(i=>'<td dir="ltr" class="'+(r[i]<0?'neg':'')+'">'+fmt(r[i])+'</td>').join('')+'</tr>';
- return '<section class="card report"><h2>التقرير الشهري</h2><div class="years"><button onclick="year--;render()">السابق</button><b>'+year+'</b><button onclick="year++;render()">التالي</button></div>'+
- switcher([['القطيع والصحة','mode=0;render()'],['الحسابات','mode=1;render()']],mode)+
- '<div class="wrap"><table><thead><tr><th>الشهر</th>'+cols.map(i=>'<th>'+(i===4?'الدخل':titles[i])+'</th>').join('')+'</tr></thead><tbody>'+data.map((r,i)=>row(months[i],r)).join('')+'</tbody><tfoot>'+row('الإجمالي',total)+'</tfoot></table></div><p class="note">'+
- (mode?'بالدينار الكويتي. بيع الأغنام ضمن الدخل. الصافي يساوي الدخل ناقص المصروفات.':'المواليد من سجل الولادات. عمود حسب الميلاد يعدّ الرؤوس المسجّلة بتاريخ ميلاد في الشهر، وقد يشمل المشتراة. لا تجمع العمودين.')+'</p></section>';
-}
+const reportTitles=['المواليد','حسب الميلاد','سجلات صحية','المصروفات','الإيرادات','الصافي','بيع أغنام'];
+function monthRows(i){const prefix=year+'-'+String(i+1).padStart(2,'0')+'-';const match=d=>String(d||'').startsWith(prefix);return {births:db.births.filter(b=>match(b.born)),animals:db.animals.filter(a=>match(a.birth)),health:db.health.filter(h=>match(h.date)),money:db.money.filter(m=>match(m.date))};}
+function reportData(){return months.map((_,i)=>{const r=monthRows(i),sum=k=>r.money.filter(m=>k(m)).reduce((n,m)=>n+(Number(m.amt)||0),0),exp=sum(m=>m.kind==='مصروف'),inc=sum(m=>m.kind==='دخل');return [r.births.reduce((n,b)=>n+(Number(b.n)||0),0),r.animals.length,r.health.length,exp,inc,inc-exp,sum(m=>m.kind==='دخل'&&m.cat==='بيع أغنام')];});}
+function reportDialog(title,html){const d=$('#reportDetail');d.innerHTML='<div class="row"><h2>'+E(title)+'</h2><button class="btn alt" onclick="this.closest(\'dialog\').close()">إغلاق</button></div>'+html;if(!d.open)d.showModal();}
+function reportTotal(i){const data=reportData(),unit=i>=3?' د.ك':'';reportDialog('إجمالي '+reportTitles[i]+' — '+year,'<ul class="l">'+data.map((r,j)=>'<li><button class="lk" onclick="reportMonth('+j+','+i+',true)">'+months[j]+'</button><button class="lk" onclick="reportMonth('+j+','+i+',true)">'+fmt(r[i])+unit+'</button></li>').join('')+'<li><strong>الإجمالي</strong><strong>'+fmt(data.reduce((n,r)=>n+r[i],0))+unit+'</strong></li></ul>');}
+function reportMonth(j,i=mode?3:0,back=false){const r=monthRows(j),v=reportData()[j],unit=i>=3?' د.ك':'';const list=items=>'<ul class="l">'+(items.map(x=>'<li>'+x+'</li>').join('')||'<li class="note">لا توجد سجلات</li>')+'</ul>';const line=(label,value)=>'<span>'+E(label)+'</span><b>'+fmt(value)+unit+'</b>';const sum=rows=>rows.reduce((n,m)=>n+(Number(m.amt)||0),0);const expenses=r.money.filter(m=>m.kind==='مصروف'),income=r.money.filter(m=>m.kind==='دخل'),sales=income.filter(m=>m.cat==='بيع أغنام');let items=[];
+if(i===0)items=r.births.map(b=>E(b.born)+' — الأم '+badge({tag:b.ewe})+' — الأب '+badge({tag:b.ram})+' — '+E(b.n)+' مولود');
+if(i===1)items=r.animals.map(a=>badge(a)+' — '+E(a.birth)+' — '+E(a.sex));
+if(i===2)items=r.health.map(h=>E(h.date)+' — '+(h.tag?badge({tag:h.tag}):'كل القطيع')+' — '+E(h.type)+' — '+E(h.name));
+if(i===3){const cats=['علف','عمالة','شراء أغنام','أخرى'];items=cats.map(c=>line(c,sum(expenses.filter(m=>(cats.includes(m.cat)?m.cat:'أخرى')===c))));}
+if(i===4||i===6)items=(i===6?sales:income).map(m=>'<span>'+E(m.date)+' — '+E(m.cat)+' '+E(m.note)+'</span><b>'+fmt(m.amt||0)+unit+'</b>');
+if(i===5)items=[line('الإيرادات',sum(income)),line('المصروفات',sum(expenses))];
+reportDialog(reportTitles[i]+' — '+months[j]+' '+year,(back?'<button class="btn alt" onclick="reportTotal('+i+')">رجوع للتوزيع السنوي</button>':'')+list(items)+'<div class="detail-line row"><strong>'+(i===5?'الصافي':'الإجمالي')+'</strong><strong>'+fmt(v[i])+unit+'</strong></div>');}
+function report(){const data=reportData(),total=data.reduce((a,r)=>r.map((v,i)=>v+a[i]),[0,0,0,0,0,0,0]);const cols=mode?[3,6,5]:[0,2];return '<section class="card report"><h2>التقرير السنوي</h2><div class="years"><button onclick="year--;render()">السابق</button><b>'+year+'</b><button onclick="year++;render()">التالي</button></div>'+switcher([['القطيع','mode=0;render()'],['الحسابات','mode=1;render()']],mode)+'<div class="wrap"><table><thead><tr><th>الشهر</th>'+cols.map(i=>'<th>'+reportTitles[i]+'</th>').join('')+'</tr></thead><tbody>'+data.map((r,j)=>'<tr><th><button class="lk" onclick="reportMonth('+j+')">'+months[j]+'</button></th>'+cols.map(i=>'<td><button class="lk '+(r[i]<0?'neg':'')+'" onclick="reportMonth('+j+','+i+')">'+fmt(r[i])+'</button></td>').join('')+'</tr>').join('')+'</tbody><tfoot><tr><th>الإجمالي</th>'+cols.map(i=>'<td><button class="lk" onclick="reportTotal('+i+')">'+fmt(total[i])+'</button></td>').join('')+'</tr></tfoot></table></div><p class="note">اضغط على أي رقم لتفاصيل الخانة، أو على إجمالي العمود للتوزيع الشهري. اسم الشهر يفتح '+(mode?'المصروفات':'المواليد')+'. '+(mode?'بالدينار الكويتي. الصافي = جميع الإيرادات (بما فيها الأخرى) ناقص المصروفات.':'المواليد من سجل الولادات.')+'</p></section>';}
 function switcher(items,idx){
  return '<div class="choices">'+items.map(([name,action],i)=>'<button class="'+(idx===i?'active':'')+'" onclick="'+action+'">'+name+'</button>').join('')+'</div>';
 }
@@ -463,15 +681,15 @@ function page(){
  if(tab==='sum')return sumView();
  if(tab==='herd')return listTable('animals');
  if(tab==='health')return listView(tab);
- if(['animals','births'].includes(tab))return switcher([['بيانات الغنم',"go('animals')"],['التلقيح والولادات',"go('births')"]],+(tab==='births'))+listView(tab);
- return switcher([['التقرير الشهري',"go('report')"],['إدخال مالي',"go('money')"]],+(tab==='money'))+(tab==='money'?listView(tab):report());
+ if(['animals','births'].includes(tab))return switcher([['بيانات الغنم',"go('animals')"],['الولادات',"go('births')"]],+(tab==='births'))+listView(tab);
+ return listView('money');
 }
 
 function render(){draft=false;bn();
- $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${k==({births:'animals',money:'report'}[tab]||tab)?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+ $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${k==({births:'animals'}[tab]||tab)?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
  $('#tags').innerHTML=db.animals.map(a=>`<option value="${E(a.tag)}">`).join('');
  $('#cnt').textContent=db.animals.filter(isLive).length+' رأس';
- $('#main').innerHTML=page();if(tab==='births')drawLambFields()}
+ $('#main').innerHTML=page();if(tab==='births')drawLambFields();if(tab==='health')setupCourseForm()}
 render();
 (async()=>{
  if(!window.supabase || !SUPABASE_URL.startsWith('https://') || SUPABASE_PUBLISHABLE_KEY.startsWith('PASTE_')){
