@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyFarm</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="myfarm-build" content="4.1">
+<meta name="myfarm-build" content="4.2">
 <meta name="apple-mobile-web-app-title" content="MyFarm">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" sizes="180x180" href="https://maf1-byte.github.io/MyFarm/myfarm-icon.PNG?v=2">
@@ -105,6 +105,20 @@ table{min-width:max-content}
 .years b{font-size:1.4rem}.report table{min-width:100%;width:100%}.report th,.report td{white-space:normal;text-align:center;padding:10px 3px;font-size:14px;position:static}
 .report tfoot th,.report tfoot td{background:var(--pri);color:var(--pi);font-weight:bold}
 @media(max-width:420px){#tabs button{font-size:13px}.report{padding:8px}.report td,.report th{font-size:13px}.choices button{font-size:14px}}
+#tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;border:0;overflow:visible}
+#tabs button{border:1px solid var(--ln);border-radius:12px;background:var(--sf);color:var(--ink);padding:7px 3px;min-height:48px;min-width:0}
+#tabs button.on{background:var(--pri);color:var(--pi)}
+@media(max-width:370px){#tabs{grid-template-columns:1fr 1fr}}
+.grid label{display:flex;flex-direction:column;justify-content:space-between;gap:6px;min-width:0}
+.grid input,.grid select,.bar input,.bar select,.auth-card input{box-sizing:border-box;width:100%;min-width:0;max-width:100%;height:48px;margin:0;padding:0 12px;font-size:16px;line-height:normal}
+.grid input[type=date]{appearance:none;-webkit-appearance:none;display:block;line-height:46px}
+input::-webkit-date-and-time-value{text-align:right;min-height:1em}
+.levels{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:12px 0}
+.levels div,.case{display:flex;align-items:center;justify-content:space-between;gap:6px;padding:10px 8px;background:var(--bg);border-radius:10px;font-size:14px}
+.case{margin-top:6px;font-size:16px;flex-wrap:wrap}
+.badge{display:inline-block;padding:5px 10px;border-radius:8px;font-weight:800;overflow-wrap:anywhere}
+.lv1{background:#dcfce7;color:#116337}.lv2{background:#433509;color:#ffe34a}.lv3{background:#fff0d9;color:#ac4000}.lv4{background:#ffe4e6;color:#be123c}
+@media(min-width:700px){.levels{grid-template-columns:repeat(4,1fr)}}
 </style>
 </head>
 <body>
@@ -256,7 +270,7 @@ async function logout(){
 async function onSignedIn(user){
  currentUser=user;
  document.body.classList.remove('locked');
- $('#tabs').style.display='flex';$('#main').style.display='block';
+ $('#tabs').style.display='';$('#main').style.display='block';
  try{
   const local=JSON.parse(localStorage.getItem(K)||'{}');
   const {data:probe,error}=await sb.from('animals').select('id').limit(1);
@@ -309,7 +323,7 @@ births:{t:'تلقيح أو ولادة',f:[['ewe','رقم النعجة','text',1]
 money:{t:'عملية مالية',f:[['date','التاريخ','date',1],['kind','النوع','sel',['مصروف','دخل']],['cat','البند','sel',['علف','دواء وبيطري','عمالة','شراء أغنام','بيع أغنام','أخرى']],['amt','المبلغ (د.ك)','number',1],['note','ملاحظات','text']]}
 };
 const T={
-animals:{h:['العلامة','الجنس','العمر','السلالة','الأب','الأم','الوزن','الحالة','تنبيه'],r:a=>[E(a.tag),E(a.sex),age(a.birth),E(a.breed),E(a.dad),E(a.mom),a.weight?E(a.weight)+' كغ':'',`<select onchange="setSt('${a.id}',this.value)">${S.animals.f[7][3].map(o=>`<option ${a.status==o?'selected':''}>${o}</option>`).join('')}</select>`,alerts(a)]},
+animals:{h:['العلامة','الجنس','العمر','السلالة','الأب','الأم','الوزن','الحالة','تنبيه'],r:a=>[badge(a),E(a.sex),age(a.birth),E(a.breed),E(a.dad),E(a.mom),a.weight?E(a.weight)+' كغ':'',`<select onchange="setSt('${a.id}',this.value)">${S.animals.f[7][3].map(o=>`<option ${a.status==o?'selected':''}>${o}</option>`).join('')}</select>`,alerts(a)]},
 health:{h:['التاريخ','الحيوان','النوع','الاسم','الموعد القادم','المنع'],r:h=>[E(h.date),h.tag?E(h.tag):'كل القطيع',E(h.type),E(h.name),h.next?E(h.next)+` <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span>`:'',holdCell(h)]},
 births:{h:['النعجة','الكبش','التلقيح','المتوقعة','الولادة','المواليد','الحالة'],r:b=>[E(b.ewe),E(b.ram),E(b.mate),b.mate?addDays(b.mate,150):'',E(b.born),b.n?E(b.n):'',b.born?'ولدت':b.mate?'حامل':'']},
 money:{h:['التاريخ','النوع','البند','المبلغ','ملاحظات'],r:m=>[E(m.date),`<span class="${m.kind=='دخل'?'good':'neg'}">${E(m.kind)}</span>`,E(m.cat),fmt(m.amt||0)+' د.ك',E(m.note)]}
@@ -317,19 +331,38 @@ money:{h:['التاريخ','النوع','البند','المبلغ','ملاحظ�
 const sortKey={animals:a=>a.tag,health:h=>h.date,births:b=>b.mate||b.born||'',money:m=>m.date};
 
 function go(k){if(k===tab)return;if(draft&&!confirm('تبي تطلع بدون حفظ؟'))return;edit[tab]=null;tab=k;render();scrollTo(0,0)}
+const levels=['غير محددة','🟢 سليمة','🟡 تحتاج متابعة','🟠 مريضة','🔴 حالة حرجة'];
+const marker=/(?:\n)?\[\[MyFarm:grade=([1-4])\]\]$/;
+function grade(a){return Number(String(a.note||'').match(marker)?.[1]||0)}
+function badge(a){return '<b class="badge lv'+grade(a)+'" title="'+levels[grade(a)]+'">'+E(a.tag)+'</b>'}
+function picker(a){
+ return '<label>الحالة الصحية<select id="grade" class="lv'+grade(a)+'" onchange="this.className=\'lv\'+this.value">'+levels.map((l,i)=>'<option value="'+i+'" '+(i===grade(a)?'selected':'')+'>'+l+'</option>').join('')+'</select></label>'
+}
+function overview(live){
+ const groups=levels.map((_,i)=>live.filter(a=>grade(a)===i));
+ return '<section class="card"><h2>صحة القطيع</h2><div class="levels">'+[4,3,2,1].map(i=>'<div><span>'+levels[i]+'</span><strong>'+groups[i].length+'</strong></div>').join('')+'</div>'+
+ (groups[0].length?'<p class="note">بدون تقييم حتى الآن • '+groups[0].length+'</p>':'')+
+ [4,3,2,1].map(i=>groups[i].length?'<details '+(i>1?'open':'')+'><summary style="padding:10px 0;cursor:pointer">'+levels[i]+' ('+groups[i].length+')</summary>'+groups[i].map(a=>'<div class="case">'+badge(a)+'<span>'+levels[i]+'</span></div>').join('')+'</details>':'').join('')+'</section>'
+}
 function formHTML(c){
- const s=S[c],r=edit[c]||{};
+ const s=S[c],r={...edit[c]};
+ if(c==='animals')r.note=String(r.note||'').replace(marker,'');
  const fields=s.f.map(([k,l,t,x])=>{
   const v=r[k]!=null?r[k]:(k=='date'&&!edit[c]?today():'');
   const inp=t=='sel'?`<select id="f_${k}">${x.map(o=>`<option ${v==o?'selected':''}>${o}</option>`).join('')}</select>`
    :`<input id="f_${k}" type="${t}" ${t=='number'?'step="any" inputmode="decimal"':''} ${(['tag','ewe','ram'].includes(k)&&c!='animals'||['dad','mom'].includes(k))?'list="tags"':''} value="${E(v)}">`;
   return `<label>${l}${t!='sel'&&x?' *':''}${inp}</label>`}).join('');
- return `<div class="card" id="formcard"><h2>${edit[c]?'تعديل':'إضافة'} ${s.t}</h2><div class="grid">${fields}</div><div class="row"><button class="btn" onclick="saveForm('${c}')">حفظ</button>${edit[c]?`<button class="btn alt" onclick="cancelEdit('${c}')">إلغاء</button>`:''}</div></div>`}
+ return `<div class="card" id="formcard"><h2>${edit[c]?'تعديل':'إضافة'} ${s.t}</h2><div class="grid">${fields}${c==='animals'?picker(edit[c]||{}):''}</div><div class="row"><button class="btn" onclick="saveForm('${c}')">حفظ</button>${edit[c]?`<button class="btn alt" onclick="cancelEdit('${c}')">إلغاء</button>`:''}</div></div>`}
 function saveForm(c){
  const o={};
  for(const [k,l,t,x] of S[c].f){let v=$('#f_'+k).value.trim();if(t!='sel'&&x&&!v){toast('عبّي الحقل: '+l);return}if(t=='number'&&v!=='')v=Number(v);o[k]=v}
  if(c=='animals'&&db.animals.some(a=>a!==edit[c]&&a.tag==o.tag)){toast('هالعلامة مسجلة من قبل');return}
  if(c=='animals'&&(!edit[c]||edit[c].status!=o.status)&&blocked(o,o.status))return;
+ if(c==='animals'){
+  const g=$('#grade').value;
+  o.note=o.note.replace(marker,'');
+  if(g!=='0')o.note+=(o.note?'\n':'')+'[[MyFarm:grade='+g+']]';
+ }
  if(edit[c])Object.assign(edit[c],o);else db[c].push(Object.assign({id:uid()},o));
  edit[c]=null;save();render()}
 function ed(c,id){edit[c]=db[c].find(x=>x.id==id);render();$('#formcard').scrollIntoView()}
@@ -368,7 +401,7 @@ function sumView(){
  const preg=db.births.filter(b=>b.mate&&!b.born);
  const soon=preg.map(b=>Object.assign({e:addDays(b.mate,150)},b)).filter(b=>diff(b.e)<=30).sort((a,b)=>a.e>b.e?1:-1);
  const lamb=db.births.reduce((s,b)=>s+(Number(b.n)||0),0);
- return `<div class="stats"><div class="stat"><b>${db.animals.filter(a=>a.status==='مباع').length}</b><span>مباع</span></div><div class="stat"><b>${db.animals.filter(a=>a.status==='نافق').length}</b><span>نافق</span></div><div class="stat"><b>${live.length}</b><span>رأس موجود</span></div><div class="stat"><b>${f}</b><span>إناث</span></div><div class="stat"><b>${live.length-f}</b><span>ذكور</span></div><div class="stat"><b>${preg.length}</b><span>حوامل</span></div><div class="stat"><b>${lamb}</b><span>مواليد مسجلة</span></div><div class="stat"><b class="${net<0?'neg':'good'}">${fmt(net)}</b><span>الصافي (د.ك)</span></div></div>
+ return `${overview(live)}<div class="stats"><div class="stat"><b>${db.animals.filter(a=>a.status==='مباع').length}</b><span>مباع</span></div><div class="stat"><b>${db.animals.filter(a=>a.status==='نافق').length}</b><span>نافق</span></div><div class="stat"><b>${live.length}</b><span>رأس موجود</span></div><div class="stat"><b>${f}</b><span>إناث</span></div><div class="stat"><b>${live.length-f}</b><span>ذكور</span></div><div class="stat"><b>${preg.length}</b><span>حوامل</span></div><div class="stat"><b>${lamb}</b><span>مواليد مسجلة</span></div><div class="stat"><b class="${net<0?'neg':'good'}">${fmt(net)}</b><span>الصافي (د.ك)</span></div></div>
  <div class="card"><h2>مواعيد صحية خلال 14 يوم</h2><ul class="l">${due.length?due.map(h=>`<li><span>${E(h.type)} ${E(h.name)} (${h.tag?'رقم '+E(h.tag):'كل القطيع'}) <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span></span><button class="lk" onclick="doneH('${h.id}')">تمّ</button></li>`).join(''):'<li class="note">لا يوجد شي مستحق.</li>'}</ul></div>
  <div class="card"><h2>ولادات متوقعة خلال 30 يوم</h2><ul class="l">${soon.length?soon.map(b=>`<li><span>النعجة ${E(b.ewe)} (${b.e}) <span class="tag${diff(b.e)<0?' late':''}">${dayL(diff(b.e))}</span></span><button class="lk" onclick="go('births');ed('births','${b.id}')">سجّل الولادة</button></li>`).join(''):'<li class="note">لا توجد ولادات قريبة. الموعد المتوقع = تاريخ التلقيح + 150 يوم.</li>'}</ul></div>
  <div class="card"><h2>ممنوعة من البيع والذبح (${held.length})</h2><ul class="l">${held.length?held.slice(0,40).map(a=>`<li><span>رقم ${E(a.tag)}</span><span class="tag late">حتى ${holds(a)[0].e}</span></li>`).join('')+(held.length>40?`<li class="note">وغيرها ${held.length-40}، شوفها في تبويب القطيع.</li>`:''):'<li class="note">ما في حيوانات تحت منع.</li>'}</ul></div>
