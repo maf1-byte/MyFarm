@@ -3,7 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>سجل القطيع</title>
+<title>MyFarm</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="myfarm-build" content="4.1">
+<meta name="apple-mobile-web-app-title" content="MyFarm">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" sizes="180x180" href="https://maf1-byte.github.io/MyFarm/myfarm-icon.PNG?v=2">
 <style>
@@ -86,6 +89,22 @@ table{min-width:max-content}
  .wrap{overflow-x:auto;overscroll-behavior-x:contain}
  table{font-size:.88rem}
 }
+@media(max-width:600px){
+ .app{padding:12px 12px calc(20px + env(safe-area-inset-bottom))}
+ input,textarea,select{font-size:16px!important;min-width:0;max-width:100%}
+ button,.btn{min-height:46px;touch-action:manipulation}
+ #tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}
+ #tabs button{padding:6px 0;font-size:14px;min-width:0}
+ #formcard .row .btn{flex:1}
+ .card,.grid,.wrap{min-width:0;max-width:100%}
+}
+#tabs button{white-space:normal;line-height:1.3}
+.choices,.years{display:flex;align-items:center;gap:6px;margin:12px 0;justify-content:space-between}
+.choices button,.years button{font:inherit;color:var(--pri);background:var(--sf);border:1px solid var(--ln);border-radius:12px;min-height:44px;padding:6px 10px}
+.choices button{flex:1}.choices .active,.report tfoot{background:var(--pri);color:var(--pi)}
+.years b{font-size:1.4rem}.report table{min-width:100%;width:100%}.report th,.report td{white-space:normal;text-align:center;padding:10px 3px;font-size:14px;position:static}
+.report tfoot th,.report tfoot td{background:var(--pri);color:var(--pi);font-weight:bold}
+@media(max-width:420px){#tabs button{font-size:13px}.report{padding:8px}.report td,.report th{font-size:13px}.choices button{font-size:14px}}
 </style>
 </head>
 <body>
@@ -118,13 +137,21 @@ const CS=['animals','health','births','money'];
 let rdb=null,inited=false,legacy=null,base={animals:{},health:{},births:{},money:{}},ready={};
 function werr(e){toast(e&&e.code=='invalid_argument'?'ما عندك صلاحية التعديل، اطلب صلاحية مشارك (Contributor)':'تعذر الحفظ، تأكد من الاتصال')}
 let sb=null, currentUser=null, pollHandle=null, saving=false;
+let draft=false,revision=0,queued=false,polling=false,unsynced=false;
+for(const event of ['input','change'])document.addEventListener(event,e=>{
+ if(e.target.closest('#formcard'))draft=true;
+});
+function busyForm(){
+ return draft||!!edit[tab]||!!document.querySelector('#main :is(input,select,textarea):focus');
+}
 function save(){
+ revision++;
  if(!currentUser || !sb){
    try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}
    return;
  }
- if(saving)return;
- saving=true;
+ if(saving){queued=true;return;}
+ saving=true;unsynced=true;
  (async()=>{
   try{
    for(const c of CS){
@@ -148,9 +175,9 @@ function save(){
     }
    }
    localStorage.setItem(K,JSON.stringify(db));
-   toast('تم الحفظ والمزامنة');
+   if(!queued){unsynced=false;toast('تم الحفظ والمزامنة');}
   }catch(e){console.error(e);toast('خطأ الحفظ: '+(e.message||JSON.stringify(e)));}
-  finally{saving=false;}
+  finally{saving=false;if(queued){queued=false;save();}}
  })();
 }
 async function loadCloud(){
@@ -168,24 +195,25 @@ async function connect(){
  if(pollHandle)clearInterval(pollHandle);
  await loadCloud();
  pollHandle=setInterval(async()=>{
-  if(!currentUser || saving || document.hidden)return;
+  const user=currentUser,version=revision;
+  const blocked=()=>!user||currentUser!==user||saving||unsynced||document.hidden||version!==revision||busyForm();
+  if(polling||blocked())return;
+  polling=true;
   try{
+   const updates=[];
    for(const c of CS){
-    const {data,error}=await sb.from(c).select('*');
+    const {data,error}=await sb.from(c).select('*').order('id');
     if(error)throw error;
-    const incoming=data||[];
-    const incomingIds=new Set(incoming.map(x=>x.id));
-    // Avoid overwriting a form while the user is editing it.
-    const active=document.activeElement;
-    const typing=active&&/^(INPUT|SELECT|TEXTAREA)$/.test(active.tagName)&&$('#main').contains(active);
-    if(!typing){
-     db[c]=incoming;
-     base[c]={};
-     db[c].forEach(x=>base[c][x.id]=JSON.stringify(x));
-    }
+    if(blocked())return;
+    const rows=data||[];
+    if(rows.length!==db[c].length||rows.some(x=>base[c][x.id]!==JSON.stringify(x)))updates.push([c,rows]);
    }
-   refresh();
-  }catch(e){console.error(e);}
+   for(const [c,rows] of updates){
+    db[c]=rows;
+    base[c]=Object.fromEntries(rows.map(x=>[x.id,JSON.stringify(x)]));
+   }
+   if(updates.length)refresh();
+  }catch(e){console.error(e);}finally{polling=false;}
  },5000);
 }
 function showAuth(message=''){
@@ -219,6 +247,7 @@ async function signup(){
  await onSignedIn(data.user);
 }
 async function logout(){
+ if(saving){toast("جاري الحفظ، حاول بعد لحظة");return} revision++;unsynced=false;
  if(pollHandle)clearInterval(pollHandle);
  await sb.auth.signOut();currentUser=null;
  db={animals:[],health:[],births:[],money:[]};
@@ -270,7 +299,7 @@ function toast(t){const e=$('#toast');e.textContent=t;e.style.display='block';cl
 function age(b){if(!b)return'';const d=new Date(b),n=new Date();const m=(n.getFullYear()-d.getFullYear())*12+n.getMonth()-d.getMonth();if(m<0)return'';if(m<12)return m+' شهر';const y=Math.floor(m/12),r=m%12;return y+' سنة'+(r?' و'+r+' شهر':'')}
 const dayL=n=>n<0?'متأخر '+(-n)+' يوم':n==0?'اليوم':'بعد '+n+' يوم';
 
-const TABS=[['sum','الملخص'],['animals','القطيع'],['health','الصحة'],['births','التكاثر'],['money','الحسابات']];
+const TABS=[['sum','الملخص'],['animals','الغنم'],['health','السجل الصحي'],['report','التقرير']];
 let tab='sum',edit={},Q={};
 const HT=['تطعيم','علاج','مضاد طفيليات','تحليل','أخرى'];
 const S={
@@ -287,7 +316,7 @@ money:{h:['التاريخ','النوع','البند','المبلغ','ملاحظ�
 };
 const sortKey={animals:a=>a.tag,health:h=>h.date,births:b=>b.mate||b.born||'',money:m=>m.date};
 
-function go(k){tab=k;render();scrollTo(0,0)}
+function go(k){if(k===tab)return;if(draft&&!confirm('تبي تطلع بدون حفظ؟'))return;edit[tab]=null;tab=k;render();scrollTo(0,0)}
 function formHTML(c){
  const s=S[c],r=edit[c]||{};
  const fields=s.f.map(([k,l,t,x])=>{
@@ -299,10 +328,10 @@ function formHTML(c){
 function saveForm(c){
  const o={};
  for(const [k,l,t,x] of S[c].f){let v=$('#f_'+k).value.trim();if(t!='sel'&&x&&!v){toast('عبّي الحقل: '+l);return}if(t=='number'&&v!=='')v=Number(v);o[k]=v}
- if(c=='animals'&&!edit[c]&&db.animals.some(a=>a.tag==o.tag)){toast('هالعلامة مسجلة من قبل');return}
+ if(c=='animals'&&db.animals.some(a=>a!==edit[c]&&a.tag==o.tag)){toast('هالعلامة مسجلة من قبل');return}
  if(c=='animals'&&(!edit[c]||edit[c].status!=o.status)&&blocked(o,o.status))return;
  if(edit[c])Object.assign(edit[c],o);else db[c].push(Object.assign({id:uid()},o));
- edit[c]=null;save();render();toast('تم الحفظ')}
+ edit[c]=null;save();render()}
 function ed(c,id){edit[c]=db[c].find(x=>x.id==id);render();$('#formcard').scrollIntoView()}
 function cancelEdit(c){edit[c]=null;render()}
 function del(c,id,b){
@@ -339,17 +368,55 @@ function sumView(){
  const preg=db.births.filter(b=>b.mate&&!b.born);
  const soon=preg.map(b=>Object.assign({e:addDays(b.mate,150)},b)).filter(b=>diff(b.e)<=30).sort((a,b)=>a.e>b.e?1:-1);
  const lamb=db.births.reduce((s,b)=>s+(Number(b.n)||0),0);
- return `<div class="stats"><div class="stat"><b>${live.length}</b><span>رأس موجود</span></div><div class="stat"><b>${f}</b><span>إناث</span></div><div class="stat"><b>${live.length-f}</b><span>ذكور</span></div><div class="stat"><b>${preg.length}</b><span>حوامل</span></div><div class="stat"><b>${lamb}</b><span>مواليد مسجلة</span></div><div class="stat"><b class="${net<0?'neg':'good'}">${fmt(net)}</b><span>الصافي (د.ك)</span></div></div>
+ return `<div class="stats"><div class="stat"><b>${db.animals.filter(a=>a.status==='مباع').length}</b><span>مباع</span></div><div class="stat"><b>${db.animals.filter(a=>a.status==='نافق').length}</b><span>نافق</span></div><div class="stat"><b>${live.length}</b><span>رأس موجود</span></div><div class="stat"><b>${f}</b><span>إناث</span></div><div class="stat"><b>${live.length-f}</b><span>ذكور</span></div><div class="stat"><b>${preg.length}</b><span>حوامل</span></div><div class="stat"><b>${lamb}</b><span>مواليد مسجلة</span></div><div class="stat"><b class="${net<0?'neg':'good'}">${fmt(net)}</b><span>الصافي (د.ك)</span></div></div>
  <div class="card"><h2>مواعيد صحية خلال 14 يوم</h2><ul class="l">${due.length?due.map(h=>`<li><span>${E(h.type)} ${E(h.name)} (${h.tag?'رقم '+E(h.tag):'كل القطيع'}) <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span></span><button class="lk" onclick="doneH('${h.id}')">تمّ</button></li>`).join(''):'<li class="note">لا يوجد شي مستحق.</li>'}</ul></div>
  <div class="card"><h2>ولادات متوقعة خلال 30 يوم</h2><ul class="l">${soon.length?soon.map(b=>`<li><span>النعجة ${E(b.ewe)} (${b.e}) <span class="tag${diff(b.e)<0?' late':''}">${dayL(diff(b.e))}</span></span><button class="lk" onclick="go('births');ed('births','${b.id}')">سجّل الولادة</button></li>`).join(''):'<li class="note">لا توجد ولادات قريبة. الموعد المتوقع = تاريخ التلقيح + 150 يوم.</li>'}</ul></div>
  <div class="card"><h2>ممنوعة من البيع والذبح (${held.length})</h2><ul class="l">${held.length?held.slice(0,40).map(a=>`<li><span>رقم ${E(a.tag)}</span><span class="tag late">حتى ${holds(a)[0].e}</span></li>`).join('')+(held.length>40?`<li class="note">وغيرها ${held.length-40}، شوفها في تبويب القطيع.</li>`:''):'<li class="note">ما في حيوانات تحت منع.</li>'}</ul></div>
  <div class="card"><h2>الحسابات</h2><div class="note">دخل ${fmt(inc)} د.ك، مصروف ${fmt(exp)} د.ك</div></div>
  <div class="card logout-card"><h2>الحساب</h2><p class="note">عند الانتهاء من استخدام سجل القطيع، اضغط لتسجيل الخروج من هذا الجهاز.</p><div class="row"><button class="btn" onclick="logout()">تسجيل الخروج</button></div></div>`}
-function render(){bn();
- $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${k==tab?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
+let year=new Date().getFullYear(),mode=0;
+const months='يناير فبراير مارس أبريل مايو يونيو يوليو أغسطس سبتمبر أكتوبر نوفمبر ديسمبر'.split(' ');
+function report(){
+ const data=months.map(()=>[0,0,0,0,0,0,0]);
+ function add(date,i,n=1){
+  const [y,m]=String(date||'').split('-').map(Number);
+  if(y===year&&data[m-1])data[m-1][i]+=Number(n)||0;
+ }
+ db.births.forEach(b=>add(b.born,0,b.n||0));
+ db.animals.forEach(a=>add(a.birth,1));
+ db.health.forEach(h=>add(h.date,2));
+ db.money.forEach(m=>{
+  if(m.kind==='مصروف')add(m.date,3,m.amt);
+  if(m.kind==='دخل'){
+   add(m.date,4,m.amt);
+   if(m.cat==='بيع أغنام')add(m.date,6,m.amt);
+  }
+ });
+ data.forEach(r=>r[5]=r[4]-r[3]);
+ const total=data.reduce((a,r)=>r.map((v,i)=>v+a[i]),data[0].map(()=>0));
+ const cols=mode?[3,6,4,5]:[0,1,2];
+ const titles=['المواليد','حسب الميلاد','سجلات صحية','مصروف','مبيعات','الصافي','بيع أغنام'];
+ const row=(name,r)=>'<tr><th>'+name+'</th>'+cols.map(i=>'<td dir="ltr" class="'+(r[i]<0?'neg':'')+'">'+fmt(r[i])+'</td>').join('')+'</tr>';
+ return '<section class="card report"><h2>التقرير الشهري</h2><div class="years"><button onclick="year--;render()">السابق</button><b>'+year+'</b><button onclick="year++;render()">التالي</button></div>'+
+ switcher([['القطيع والصحة','mode=0;render()'],['الحسابات','mode=1;render()']],mode)+
+ '<div class="wrap"><table><thead><tr><th>الشهر</th>'+cols.map(i=>'<th>'+(i===4?'الدخل':titles[i])+'</th>').join('')+'</tr></thead><tbody>'+data.map((r,i)=>row(months[i],r)).join('')+'</tbody><tfoot>'+row('الإجمالي',total)+'</tfoot></table></div><p class="note">'+
+ (mode?'بالدينار الكويتي. بيع الأغنام ضمن الدخل. الصافي يساوي الدخل ناقص المصروفات.':'المواليد من سجل الولادات. عمود حسب الميلاد يعدّ الرؤوس المسجّلة بتاريخ ميلاد في الشهر، وقد يشمل المشتراة. لا تجمع العمودين.')+'</p></section>';
+}
+function switcher(items,idx){
+ return '<div class="choices">'+items.map(([name,action],i)=>'<button class="'+(idx===i?'active':'')+'" onclick="'+action+'">'+name+'</button>').join('')+'</div>';
+}
+function page(){
+ if(tab==='sum')return sumView();
+ if(tab==='health')return listView(tab);
+ if(['animals','births'].includes(tab))return switcher([['بيانات الغنم',"go('animals')"],['التلقيح والولادات',"go('births')"]],+(tab==='births'))+listView(tab);
+ return switcher([['التقرير الشهري',"go('report')"],['إدخال مالي',"go('money')"]],+(tab==='money'))+(tab==='money'?listView(tab):report());
+}
+
+function render(){draft=false;bn();
+ $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="${k==({births:'animals',money:'report'}[tab]||tab)?'on':''}" onclick="go('${k}')">${l}</button>`).join('');
  $('#tags').innerHTML=db.animals.map(a=>`<option value="${E(a.tag)}">`).join('');
  $('#cnt').textContent=db.animals.filter(isLive).length+' رأس';
- $('#main').innerHTML=tab=='sum'?sumView():listView(tab)}
+ $('#main').innerHTML=page()}
 render();
 (async()=>{
  if(!window.supabase || !SUPABASE_URL.startsWith('https://') || SUPABASE_PUBLISHABLE_KEY.startsWith('PASTE_')){
@@ -364,6 +431,32 @@ render();
   if(event==='SIGNED_OUT'){currentUser=null;showAuth();}
  });
  inited=true;
+})();
+</script>
+<script>
+(()=>{
+ if(location.protocol!=='https:')return;
+ const original=document.querySelector('meta[name=myfarm-build]').content;
+ let checking=false,last=0,pending=false;
+ const safe=()=>!document.hidden&&currentUser&&pollHandle&&!saving&&!unsynced&&!polling&&!draft&&!Object.values(edit).some(Boolean)&&!document.body.classList.contains('locked')&&!document.querySelector('input:focus,textarea:focus,select:focus');
+ async function updateApp(){
+  if(!safe()||checking)return;
+  if(pending){location.reload();return}
+  if(Date.now()-last<30000)return;
+  last=Date.now();checking=true;
+  try{
+   const response=await fetch(location.href,{cache:'no-store'});
+   if(!response.ok)return;
+   const html=await response.text();
+   const version=html.match(/<meta name="myfarm-build" content="([^"]+)"/);
+   if(version&&version[1]!==original){
+    pending=true;
+    if(safe())location.reload();
+   }
+  }catch(e){}finally{checking=false}
+ }
+ document.addEventListener('visibilitychange',updateApp);
+ setInterval(updateApp,60000);
 })();
 </script>
 </body>
