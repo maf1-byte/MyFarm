@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>MyFarm</title>
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="myfarm-build" content="4.3.5">
+<meta name="myfarm-build" content="4.3.6">
 <meta name="apple-mobile-web-app-title" content="MyFarm">
 <link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
 <link rel="apple-touch-icon" sizes="180x180" href="https://maf1-byte.github.io/MyFarm/myfarm-icon.PNG?v=2">
@@ -119,7 +119,7 @@ input::-webkit-date-and-time-value{text-align:right;min-height:1em}
 .badge{display:inline-block;padding:5px 10px;border-radius:8px;font-weight:800;overflow-wrap:anywhere}
 .lv1{background:#dcfce7;color:#116337}.lv2{background:#433509;color:#ffe34a}.lv3{background:#fff0d9;color:#ac4000}.lv4{background:#ffe4e6;color:#be123c}
 @media(min-width:700px){.levels{grid-template-columns:repeat(4,1fr)}}
-.ear1{color:#ff6666}.ear2{color:#ffda45}.ear3{color:#101010;-webkit-text-stroke:1.5px #dce4df;paint-order:stroke fill;text-shadow:0 0 2px #fff}.ear0{color:var(--ink)}.badge{background:transparent;padding:3px 5px}.taglink{background:transparent;border:0;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}.animal-search{display:grid;grid-template-columns:1fr;gap:8px}.animal-search select{width:100%}dialog{box-sizing:border-box;width:min(94vw,680px);max-height:85dvh;overflow:auto;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--ink);padding:14px}dialog::backdrop{background:#0008}.detail-line{padding:7px 0;border-bottom:1px solid var(--ln)}
+.ear1{color:#ff6666}.ear2{color:#ffda45}.ear3{color:#101010;-webkit-text-stroke:1.5px #dce4df;paint-order:stroke fill;text-shadow:0 0 2px #fff}.ear0{color:var(--mut)}.badge{background:transparent;padding:3px 5px}.taglink{background:transparent;border:0;cursor:pointer;font:inherit;text-decoration:underline;text-underline-offset:3px}.animal-search{display:grid;grid-template-columns:1fr;gap:8px}.animal-search select{width:100%}dialog{box-sizing:border-box;width:min(94vw,680px);max-height:85dvh;overflow:auto;border:1px solid var(--ln);border-radius:14px;background:var(--bg);color:var(--ink);padding:14px}dialog::backdrop{background:#0008}.detail-line{padding:7px 0;border-bottom:1px solid var(--ln)}
 </style>
 </head>
 <body>
@@ -158,7 +158,7 @@ for(const event of ['input','change'])document.addEventListener(event,e=>{
  if(e.target.closest('#formcard'))draft=true;
 });
 function busyForm(){
- return draft||!!edit[tab]||!!document.querySelector('#main :is(input,select,textarea):focus');
+ return draft||!!edit[tab]||!!document.querySelector('dialog[open]')||!!document.querySelector('#main :is(input,select,textarea):focus');
 }
 function save(){
  revision++;
@@ -302,9 +302,9 @@ births:{t:'تلقيح أو ولادة',f:[['ewe','رقم النعجة','text',1]
 money:{t:'عملية مالية',f:[['date','التاريخ','date',1],['kind','النوع','sel',['مصروف','دخل']],['cat','البند','sel',['علف','دواء وبيطري','عمالة','شراء أغنام','بيع أغنام','أخرى']],['amt','المبلغ (د.ك)','number',1],['note','ملاحظات','text']]}
 };
 const T={
-animals:{h:['الرقم','الجنس','تاريخ الولادة','العمر','الأب','الأم','آخر إنتاج','مرات الولادة','إجمالي المواليد','الولادة المتوقعة','الحالة','تنبيه'],r:a=>{const p=production(a);return [animalLink(a),E(a.sex),E(a.birth)||'—',age(a.birth)||'—',a.dad?badge({tag:a.dad}):'—',a.mom?badge({tag:a.mom}):'—',E(p.last)||'—',p.applicable?p.count:'—',p.applicable?p.total:'—',E(p.next)||'—',`<select onchange="setSt('${a.id}',this.value)">${S.animals.f.find(f=>f[0]==='status')[3].map(o=>`<option ${a.status==o?'selected':''}>${o}</option>`).join('')}</select>`,alerts(a)]}},
-health:{h:['التاريخ','الحيوان','النوع','الاسم','الموعد القادم','المنع'],r:h=>[E(h.date),h.tag?badge(h):'كل القطيع',E(h.type),E(h.name),h.next?E(h.next)+` <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span>`:'',holdCell(h)]},
-births:{h:['النعجة','الكبش','التلقيح','المتوقعة','الولادة','المواليد','الحالة'],r:b=>[badge({tag:b.ewe}),b.ram?badge({tag:b.ram}):'',E(b.mate),b.mate?addDays(b.mate,150):'',E(b.born),b.n?E(b.n):'',b.born?'ولدت':b.mate?'حامل':'']},
+animals:{h:['الرقم','الجنس','تاريخ الولادة','العمر','الأب','الأم','آخر إنتاج','مرات الولادة','إجمالي المواليد','الولادة المتوقعة','الحالة','تنبيه'],r:a=>{const p=production(a);return [animalLink(a),E(a.sex),E(a.birth)||'—',age(a.birth)||'—',a.dad?linkedTag(a.dad):'—',a.mom?linkedTag(a.mom):'—',E(p.last)||'—',p.applicable?p.count:'—',p.applicable?p.total:'—',E(p.next)||'—',`<select onchange="setSt('${a.id}',this.value)">${S.animals.f.find(f=>f[0]==='status')[3].map(o=>`<option ${a.status==o?'selected':''}>${o}</option>`).join('')}</select>`,alerts(a)]}},
+health:{h:['التاريخ','الحيوان','النوع','الاسم','الموعد القادم','المنع'],r:h=>[E(h.date),h.tag?linkedTag(h.tag):'كل القطيع',E(h.type),E(h.name),h.next?E(h.next)+` <span class="tag${diff(h.next)<0?' late':''}">${dayL(diff(h.next))}</span>`:'',holdCell(h)]},
+births:{h:['النعجة','الكبش','التلقيح','المتوقعة','الولادة','المواليد','الحالة'],r:b=>[linkedTag(b.ewe),b.ram?linkedTag(b.ram):'',E(b.mate),b.mate?addDays(b.mate,150):'',E(b.born),b.n?E(b.n):'',b.born?'ولدت':b.mate?'حامل':'']},
 money:{h:['التاريخ','النوع','البند','المبلغ','ملاحظات'],r:m=>[E(m.date),`<span class="${m.kind=='دخل'?'good':'neg'}">${E(m.kind)}</span>`,E(m.cat),fmt(m.amt||0)+' د.ك',E(m.note)]}
 };
 const sortKey={animals:a=>a.tag,health:h=>h.date,births:b=>b.mate||b.born||'',money:m=>m.date};
@@ -316,10 +316,11 @@ function tagParts(t){const m=String(t||'').match(/^(.*) \| (أحمر|أصفر|أ
 function badge(a){const [n,c]=tagParts(a.tag);return '<b class="badge ear'+(colors.indexOf(c)+1)+'" title="'+E(c||'غير محدد')+'">'+E(n)+'</b>'}
 function animalLink(a){return '<button class="taglink" data-id="'+E(a.id)+'" onclick="openAnimal(this.dataset.id)" aria-label="عرض بيانات '+E(a.tag)+'">'+badge(a)+'</button>'}
 function production(a){const applicable=a.sex==='أنثى';const all=db.births.filter(b=>applicable?b.ewe===a.tag:b.ram===a.tag);const born=all.filter(b=>b.born).sort((x,y)=>y.born.localeCompare(x.born));const pending=all.filter(b=>b.mate&&!b.born).sort((x,y)=>y.mate.localeCompare(x.mate));return {applicable,all,born,count:born.length,total:born.reduce((n,b)=>n+(Number(b.n)||0),0),last:applicable?born[0]?.born||'':'',next:applicable&&pending.length?addDays(pending[0].mate,150):''}}
-function openAnimal(id){if(tab==='sum'){go('herd');if(tab!=='herd')return;}showAnimal(id)}
+function openAnimal(id){showAnimal(id)}
+function editFromCard(id){if(draft&&!confirm('تبي تطلع بدون حفظ؟'))return;draft=false;$('#animalDetail').close();ed('animals',id)}
 function linkedTag(tag){const a=db.animals.find(x=>x.tag===tag);return a?animalLink(a):badge({tag})}
-function showAnimal(id){const a=db.animals.find(x=>x.id===id);if(!a)return;const p=production(a),d=$('#animalDetail');const children=db.animals.filter(x=>x.dad===a.tag||x.mom===a.tag);const health=db.health.filter(h=>h.tag===a.tag||!h.tag).sort((x,y)=>String(y.date).localeCompare(String(x.date)));const line=(k,v)=>'<div class="detail-line"><strong>'+k+': </strong>'+v+'</div>';d.innerHTML='<div class="row"><h2>بطاقة الغنمة '+badge(a)+'</h2><button class="btn alt" onclick="this.parentElement.parentElement.close()">إغلاق</button></div>'+line('الجنس',E(a.sex))+line('تاريخ الولادة',E(a.birth)||'غير مسجل')+line('العمر',age(a.birth)||'غير مسجل')+line('الأب',a.dad?badge({tag:a.dad}):'—')+line('الأم',a.mom?badge({tag:a.mom}):'—')+line('الحالة',E(a.status))+(p.applicable?line('آخر إنتاج',E(p.last)||'—')+line('مرات الولادة',p.count)+line('إجمالي المواليد المسجلين',p.total)+line('الولادة المتوقعة',E(p.next)||'—'):'')+'<h2>سجل التلقيح والولادات</h2>'+(p.all.map(b=>line('تلقيح '+(E(b.mate)||'—'),'النعجة '+badge({tag:b.ewe})+' / الكبش '+badge({tag:b.ram})+' / الولادة '+(E(b.born)||'—')+' / المواليد '+(E(b.n)||'—')+' / '+E(b.note))).join('')||'لا توجد سجلات')+'<h2>الأبناء المسجلون</h2>'+(children.map(x=>line('رقم '+badge(x),E(x.birth)||'—')).join('')||'لا يوجد أبناء مرتبطون')+'<h2>السجل الصحي</h2>'+(health.map(h=>line(E(h.date),E(h.type)+' — '+E(h.name)+(h.tag?'':' (كل القطيع)')+' / '+E(h.note)+' / الموعد القادم '+(E(h.next)||'—'))).join('')||'لا توجد سجلات')+line('ملاحظات',E(String(a.note||'').replace(marker,'')));if(!d.open)d.showModal()}
-function picker(a){const c=tagParts(a.tag)[1];return '<label>لون علامة الأذن<select id="earcolor"><option value="">اختر اللون</option>'+colors.map(x=>'<option '+(x===c?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
+function showAnimal(id){const a=db.animals.find(x=>x.id===id);if(!a)return;const p=production(a),d=$('#animalDetail');const children=db.animals.filter(x=>x.dad===a.tag||x.mom===a.tag);const health=db.health.filter(h=>h.tag===a.tag||!h.tag).sort((x,y)=>String(y.date).localeCompare(String(x.date)));const line=(k,v)=>'<div class="detail-line"><strong>'+k+': </strong>'+v+'</div>';d.innerHTML='<div class="row"><h2>بطاقة الغنمة '+badge(a)+'</h2><button class="btn alt" data-id="'+E(a.id)+'" onclick="editFromCard(this.dataset.id)">تعديل</button><button class="btn alt" onclick="this.parentElement.parentElement.close()">إغلاق</button></div>'+line('الجنس',E(a.sex))+line('تاريخ الولادة',E(a.birth)||'غير مسجل')+line('العمر',age(a.birth)||'غير مسجل')+line('الأب',a.dad?linkedTag(a.dad):'—')+line('الأم',a.mom?linkedTag(a.mom):'—')+line('الحالة',E(a.status))+(p.applicable?line('آخر إنتاج',E(p.last)||'—')+line('مرات الولادة',p.count)+line('إجمالي المواليد المسجلين',p.total)+line('الولادة المتوقعة',E(p.next)||'—'):'')+'<h2>سجل التلقيح والولادات</h2>'+(p.all.map(b=>line('تلقيح '+(E(b.mate)||'—'),'النعجة '+badge({tag:b.ewe})+' / الكبش '+badge({tag:b.ram})+' / الولادة '+(E(b.born)||'—')+' / المواليد '+(E(b.n)||'—')+' / '+E(b.note))).join('')||'لا توجد سجلات')+'<h2>الأبناء المسجلون</h2>'+(children.map(x=>line('رقم '+badge(x),E(x.birth)||'—')).join('')||'لا يوجد أبناء مرتبطون')+'<h2>السجل الصحي</h2>'+(health.map(h=>line(E(h.date),E(h.type)+' — '+E(h.name)+(h.tag?'':' (كل القطيع)')+' / '+E(h.note)+' / الموعد القادم '+(E(h.next)||'—'))).join('')||'لا توجد سجلات')+line('ملاحظات',E(String(a.note||'').replace(marker,'')));if(!d.open)d.showModal()}
+function picker(a){const c=tagParts(a.tag)[1];return '<label>لون علامة الأذن<select id="earcolor"><option value="">غير محدد</option>'+colors.map(x=>'<option '+(x===c?'selected':'')+'>'+x+'</option>').join('')+'</select></label>'}
 function overview(live){return '<section class="card"><h2>علامات الأذن — الموجود حالياً</h2><div class="levels">'+[...colors,''].map((c,i)=>'<div><span class="badge ear'+(c?i+1:0)+'">'+(c||'غير محدد')+'</span><strong>'+live.filter(a=>tagParts(a.tag)[1]===c).length+'</strong></div>').join('')+'</div></section>'}
 function formHTML(c){
  const s=S[c],r={...edit[c]};
@@ -334,7 +335,7 @@ function drawLambFields(){
  const box=$('#lambFields');if(!box)return;
  const old=Array.from(box.querySelectorAll('[data-lamb]')).map(el=>el.value);
  const n=Number($('#f_n').value);if(!$('#f_born').value||!Number.isInteger(n)||n<1||n>20){box.innerHTML='';return;}
- box.innerHTML='<h2>بيانات المواليد — تضاف للقطيع تلقائياً</h2>'+Array.from({length:n},(_,i)=>`<div class="card"><h2>المولود ${i+1}</h2><div class="grid"><label>رقم العلامة<input data-lamb id="lamb_tag_${i}" inputmode="numeric" value="${E(old[i*3]||'')}"></label><label>لون العلامة<select data-lamb id="lamb_color_${i}"><option value="">اختر اللون</option>${colors.map(c=>`<option ${old[i*3+1]===c?'selected':''}>${c}</option>`).join('')}</select></label><label>الجنس<select data-lamb id="lamb_sex_${i}"><option value="">اختر الجنس</option>${['أنثى','ذكر'].map(c=>`<option ${old[i*3+2]===c?'selected':''}>${c}</option>`).join('')}</select></label></div></div>`).join('');
+ box.innerHTML='<h2>بيانات المواليد — تضاف للقطيع تلقائياً</h2>'+Array.from({length:n},(_,i)=>`<div class="card"><h2>المولود ${i+1}</h2><div class="grid"><label>رقم العلامة<input data-lamb id="lamb_tag_${i}" inputmode="numeric" value="${E(old[i*3]||'')}"></label><label>لون العلامة<select data-lamb id="lamb_color_${i}"><option value="">غير محدد</option>${colors.map(c=>`<option ${old[i*3+1]===c?'selected':''}>${c}</option>`).join('')}</select></label><label>الجنس<select data-lamb id="lamb_sex_${i}"><option value="">اختر الجنس</option>${['أنثى','ذكر'].map(c=>`<option ${old[i*3+2]===c?'selected':''}>${c}</option>`).join('')}</select></label></div></div>`).join('');
 }
 function collectLambs(o){
  if(!o.born)return [];
@@ -345,8 +346,8 @@ function collectLambs(o){
  const seen=new Set(db.animals.map(a=>a.tag)), out=[];
  for(let i=0;i<o.n;i++){
   const num=$('#lamb_tag_'+i)?.value.trim(), color=$('#lamb_color_'+i)?.value, sex=$('#lamb_sex_'+i)?.value;
-  if(!num||!/^[0-9٠-٩]+$/.test(num)||!colors.includes(color)||!['ذكر','أنثى'].includes(sex)){toast('أكمل رقم ولون وجنس المولود '+(i+1));return null;}
-  const tag=num.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/^0+(?=\d)/,'')+' | '+color;
+  if(!num||!/^[0-9٠-٩]+$/.test(num)||!(color===''||colors.includes(color))||!['ذكر','أنثى'].includes(sex)){toast('أكمل رقم وجنس المولود '+(i+1));return null;}
+  const tag=num.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/^0+(?=\d)/,'')+(color?' | '+color:'');
   if(seen.has(tag)){toast('العلامة مكررة: '+tag);return null;}seen.add(tag);
   out.push({id:uid(),tag,sex,birth:o.born,dad:o.ram,mom:o.ewe,weight:'',status:'موجود',note:''});
  }return out;
@@ -355,7 +356,7 @@ function recordBirth(id){ed('births',id);if(tab!=='births'||edit.births?.id!==id
 function saveForm(c){
  const o={};
  for(const [k,l,t,x] of S[c].f){let v=$('#f_'+k).value.trim();if(t!='sel'&&x&&!v){toast('عبّي الحقل: '+l);return}if(t=='number'&&v!=='')v=Number(v);o[k]=v}
- if(c==='animals'){const color=$('#earcolor').value;if(!color){toast('اختر لون علامة الأذن');return}if(!/^[0-9٠-٩]+$/.test(o.tag)){toast('أدخل الرقم فقط');return}o.tag=o.tag.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/^0+(?=\d)/,'')+' | '+color;}
+ if(c==='animals'){const color=$('#earcolor').value;if(color!==''&&!colors.includes(color)){toast('اختر لون علامة الأذن');return}if(!/^[0-9٠-٩]+$/.test(o.tag)){toast('أدخل الرقم فقط');return}o.tag=o.tag.replace(/[٠-٩]/g,c=>String('٠١٢٣٤٥٦٧٨٩'.indexOf(c))).replace(/^0+(?=\d)/,'')+(color?' | '+color:'');}
   if(c=='animals'&&db.animals.some(a=>a!==edit[c]&&a.tag==o.tag)){toast('هالعلامة مسجلة من قبل');return}
    if(c==='animals'){
    const old=edit[c]?.tag;
@@ -410,7 +411,7 @@ function nearBirth(a){return db.births.find(b=>b.mate&&!b.born&&String(b.ewe)==S
 function newborn(a){return isLive(a)&&a.birth&&diff(a.birth)<=0&&diff(a.birth)>=-30}function recentMother(a){const p=production(a);return isLive(a)&&p.applicable&&p.last&&diff(p.last)<=0&&diff(p.last)>=-30}function alerts(a){if(!isLive(a))return'';let o='';if(newborn(a))o+='<span class="tag">مولود حديثاً</span> ';if(recentMother(a))o+='<span class="tag">والدة حديثاً</span> ';const hs=holds(a);if(hs.length)o+=`<span class="tag late">ممنوع البيع والذبح حتى ${hs[0].e}</span> `;const b=nearBirth(a);if(b){const n=diff(addDays(b.mate,150));o+=`<span class="tag">${n<0?'متأخرة على الولادة':n==0?'تولد اليوم':'تولد بعد '+n+' يوم'}</span>`}return o}
 function blocked(a,v){if(v!='مباع'&&v!='مذبوح')return false;const h=holds(a);if(!h.length)return false;toast('ممنوع: الحيوان '+a.tag+' تحت فترة منع حتى '+h[0].e);return true}
 function doneH(id){const h=db.health.find(x=>x.id==id);if(h){h.next='';save();render()}}
-function recentCards(live){return [['المواليد الحديثة',live.filter(newborn),a=>E(a.birth)+' / الأم '+(a.mom?badge({tag:a.mom}):'—')],['النعاج حديثة الولادة',live.filter(recentMother),a=>E(production(a).last)+' / المواليد '+E(production(a).born[0].n)]].map(([title,items,desc])=>'<div class="card"><h2>'+title+' — آخر 30 يوم ('+items.length+')</h2><ul class="l">'+(items.map(a=>'<li><span>'+animalLink(a)+'</span><span>'+desc(a)+'</span></li>').join('')||'<li>لا توجد سجلات</li>')+'</ul></div>').join('')}
+function recentCards(live){return [['المواليد الحديثة',live.filter(newborn),a=>E(a.birth)+' / الأم '+(a.mom?linkedTag(a.mom):'—')],['النعاج حديثة الولادة',live.filter(recentMother),a=>E(production(a).last)+' / المواليد '+E(production(a).born[0].n)]].map(([title,items,desc])=>'<div class="card"><h2>'+title+' — آخر 30 يوم ('+items.length+')</h2><ul class="l">'+(items.map(a=>'<li><span>'+animalLink(a)+'</span><span>'+desc(a)+'</span></li>').join('')||'<li>لا توجد سجلات</li>')+'</ul></div>').join('')}
 function sumView(){
  const live=db.animals.filter(isLive);const held=live.filter(a=>holds(a).length);
  const f=live.filter(a=>a.sex=='أنثى').length;
@@ -492,7 +493,7 @@ render();
  if(location.protocol!=='https:')return;
  const original=document.querySelector('meta[name=myfarm-build]').content;
  let checking=false,last=0,pending=false;
- const safe=()=>!document.hidden&&currentUser&&pollHandle&&!saving&&!unsynced&&!polling&&!draft&&!Object.values(edit).some(Boolean)&&!document.body.classList.contains('locked')&&!document.querySelector('input:focus,textarea:focus,select:focus');
+ const safe=()=>!document.hidden&&currentUser&&pollHandle&&!saving&&!unsynced&&!polling&&!draft&&!Object.values(edit).some(Boolean)&&!document.body.classList.contains('locked')&&!document.querySelector('input:focus,textarea:focus,select:focus,dialog[open]');
  async function updateApp(){
   if(!safe()||checking)return;
   if(pending){location.reload();return}
